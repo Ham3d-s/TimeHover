@@ -1,0 +1,86 @@
+name: Build & Publish TimeHover Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release version tag (e.g. v4.4.0)'
+        required: true
+        default: 'v4.4.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ github.event.inputs.tag_name }}"
+          } else {
+            $tag = "${{ github.ref_name }}"
+          }
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Compile standalone TimeHover.exe (Windows 10 & 11)
+        shell: cmd
+        run: |
+          set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
+          "%FW%\csc.exe" /nologo /target:winexe /optimize+ /utf8output ^
+            /win32icon:src\TimeHover.ico ^
+            /resource:src\creator.jpg,TimeHover.creator.jpg ^
+            /out:TimeHover.exe ^
+            /r:"%FW%\WPF\PresentationCore.dll" ^
+            /r:"%FW%\WPF\PresentationFramework.dll" ^
+            /r:"%FW%\WPF\WindowsBase.dll" ^
+            /r:"%FW%\System.Xaml.dll" ^
+            /r:"%FW%\System.Net.Http.dll" ^
+            /r:"%FW%\System.Drawing.dll" ^
+            /r:"%FW%\System.Windows.Forms.dll" ^
+            src\Program.cs ^
+            src\AppSettings.cs ^
+            src\NetworkClientFactory.cs ^
+            src\ThemePalette.cs ^
+            src\CalendarEngine.cs ^
+            src\TimeIrService.cs ^
+            src\UsdtPriceService.cs ^
+            src\WeatherAqiService.cs ^
+            src\HolidayPlannerService.cs ^
+            src\BargheManService.cs ^
+            src\OutageAlertManager.cs ^
+            src\AboutCreatorBuilder.cs ^
+            src\TaskbarClockWatcher.cs ^
+            src\WindowBlurHelper.cs ^
+            src\CalendarPopupWindow.cs ^
+            src\TrayIconManager.cs
+
+      - name: Package Linux edition, source archive & SHA256 checksum
+        shell: pwsh
+        run: |
+          tar -czf TimeHover-Linux.tar.gz -C linux .
+          Compress-Archive -Path src\*, linux\*, LICENSE, README.md -DestinationPath TimeHover-Source.zip -Force
+          $hWin = (Get-FileHash TimeHover.exe -Algorithm SHA256).Hash
+          $hLin = (Get-FileHash TimeHover-Linux.tar.gz -Algorithm SHA256).Hash
+          "$hWin  TimeHover.exe`n$hLin  TimeHover-Linux.tar.gz" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: TimeHover ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            TimeHover.exe
+            TimeHover-Linux.tar.gz
+            TimeHover-Source.zip
+            SHA256SUMS.txt
