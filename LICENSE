@@ -1,0 +1,28 @@
+# مجوز انتشار، مالکیت معنوی و شرایط استفاده — BSAL-1.0
+
+**نام مجوز:** BehChat / Salehi Attribution Non-Commercial License v1.0 (**BSAL-1.0**)  
+**سازنده و دارنده حقوق مالکیت معنوی:** حامد صالحی (Hamed Salehi)  
+**گیت‌هاب:** https://github.com/Ham3d-s  
+**تلگرام:** https://t.me/Ham3d_Note  
+
+---
+
+## ۱. حقوق اعطاشده (استفاده مجاز)
+بدین‌وسیله به هر شخص حقیقی یا نهاد غیرانتفاعی اجازه رایگان، غیرانحصاری و جهانی برای **اجرا، کپی، مطالعه، ویرایش و بازنشر** این نرم‌افزار و کد منبع آن صرفاً برای اهداف **شخصی، آموزشی، پژوهشی و بشردوستانه (غیرتجاری)** اعطا می‌گردد، مشروط بر رعایت کامل بندهای ۲ و ۳ این مجوز.
+
+## ۲. الزام حفظ نام و اعتبار سازنده (Mandatory Attribution)
+در تمامی نسخه‌های اصلی، کپی‌ها، نسخه‌های تغییریافته (Derivative Works) و مخازن فورک‌شده (Forks):
+1. حفظ نام سازنده اصلی (**حامد صالحی / Hamed Salehi**)، لینک مخزن گیت‌هاب (`https://github.com/Ham3d-s`)، لینک تلگرام (`https://t.me/Ham3d_Note`) و متن کامل این مجوز (`BSAL-1.0`) در کد منبع، صفحه «درباره سازنده» و مستندات پروژه **الزامی** است.
+2. حذف، پنهان‌سازی یا جایگزینی نام سازنده اصلی یا معرفی این اثر به نام شخص یا سازمان دیگر اکیداً ممنوع است.
+
+## ۳. ممنوعیت استفاده تجاری (Non-Commercial Restriction)
+هرگونه بهره‌برداری تجاری مستقیم یا غیرمستقیم، از جمله فروش نرم‌افزار یا نسخه‌های تغییریافته آن، ارائه آن به عنوان سرویس پولی (SaaS)، گنجاندن آن در محصولات تجاری یا استفاده تبلیغاتی بدون اخذ **مجوز کتبی و رسمی از سازنده اصلی** اکیداً ممنوع است.
+
+## ۴. سلب مسئولیت (Disclaimer of Warranty)
+این نرم‌افزار «همان‌گونه که هست» (AS-IS) بدون هیچ‌گونه ضمانت صریح یا ضمنی ارائه می‌شود. مسئولیت استفاده از قابلیت‌های سیستمی (از جمله هایبرنت خودکار یا داده‌های دریافتی از سرویس‌های شخص ثالث) بر عهده کاربر است و سازنده در قبال خسارات احتمالی مستقیم یا غیرمستقیم مسئولیتی ندارد.
+
+---
+
+### English Legal Summary (BSAL-1.0)
+Copyright (c) Hamed Salehi (https://github.com/Ham3d-s | https://t.me/Ham3d_Note).  
+Licensed under the **BSAL-1.0 (Non-Commercial Attribution License)**. Personal, educational, research, and humanitarian use is freely permitted. Commercial use, resale, or removal/obscuration of the original author's name, links, or license notice in forks or derivative works is strictly prohibited without prior written consent from the author. Provided "AS IS" without warranty of any kind.
