@@ -19,7 +19,7 @@
   </a>
 </p>
 
-<p>
+<p dir="rtl">
   <a href="https://ham3d-s.github.io/TimeHover/">🌐 صفحه معرفی و پیش‌نمایش زنده</a>
   &nbsp;•&nbsp;
   <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">⬇️ دانلود آخرین نسخه</a>
@@ -35,12 +35,16 @@
 
 <div dir="rtl">
 
-## 🇮🇷 معرفی جامع (فارسی)
+## ‏🇮🇷 معرفی جامع (فارسی)
 
-**TimeHover** یک دستیار دسکتاپ بومی، فوق‌سبک (حدود ۱۱۰ کیلوبایت، بدون نیاز به نصب و بدون هیچ‌گونه وابستگی اضافی) با طراحی شیشه‌ای **Fluent Acrylic** است. به محض اینکه نشانگر ماوس را روی ساعت تسک‌بار ویندوز ۱۰ یا ۱۱ ببرید، بدون اینکه فوکوس پنجره فعال شما گرفته شود، یک پنجره شیشه‌ای روان بالا می‌آید و مهم‌ترین اطلاعات روزمره‌تان را در یک نگاه نمایش می‌دهد.
+‏**TimeHover** یک دستیار دسکتاپ بومی، فوق‌سبک (حدود ۱۱۰ کیلوبایت، بدون نیاز به نصب و بدون هیچ‌گونه وابستگی اضافی) با طراحی شیشه‌ای **Fluent Acrylic** است. به محض اینکه نشانگر ماوس را روی ساعت تسک‌بار ویندوز ۱۰ یا ۱۱ ببرید، بدون اینکه فوکوس پنجره فعال شما گرفته شود، یک پنجره شیشه‌ای روان بالا می‌آید و مهم‌ترین اطلاعات روزمره‌تان را در یک نگاه نمایش می‌دهد.
+
+</div>
 
 > [!TIP]
-> برای دیدن پیش‌نمایش زنده و تعاملی برنامه (تست تم‌ها، هاور ساعت و شبیه‌ساز هایبرنت برق من) وارد **[لندینگ پیج رسمی TimeHover](https://ham3d-s.github.io/TimeHover/)** شوید.
+> ‏برای دیدن پیش‌نمایش زنده و تعاملی برنامه (تست تم‌ها، هاور ساعت و شبیه‌ساز هایبرنت برق من) وارد **[لندینگ پیج رسمی TimeHover](https://ham3d-s.github.io/TimeHover/)** شوید.
+
+<div dir="rtl">
 
 ### جدول کامل امکانات و معماری فنی
 
@@ -75,10 +79,10 @@ chmod +x install.sh && ./install.sh
 
 </div>
 
-<div dir="rtl">
-
 > [!NOTE]
-> نسخه لینوکس تنها به `python3` و بسته استاندارد `python3-tk` نیاز دارد و بدون هیچ کتابخانه اضافی (`pip`) اجرا می‌شود.
+> ‏نسخه لینوکس تنها به `python3` و بسته استاندارد `python3-tk` نیاز دارد و بدون هیچ کتابخانه اضافی (`pip`) اجرا می‌شود.
+
+<div dir="rtl">
 
 <details>
 <summary><strong>⚡ راهنمای فعال‌سازی خاموشی «برق من» (ورود پیامکی OTP یا توکن دستی)</strong></summary>
@@ -105,8 +109,6 @@ chmod +x install.sh && ./install.sh
 <br />
 
 برای ساخت دستی روی ویندوز بدون نیاز به Visual Studio، وارد پوشه `src/` شده و روی `Build.bat` دابل‌کلیک کنید تا `TimeHover.exe` در کمتر از ۲ ثانیه با کامپایلر داخلی ویندوز (`csc.exe`) ساخته و اجرا شود.
-
-</div>
 
 <div dir="ltr">
 
@@ -138,8 +140,6 @@ TimeHover/
 
 </div>
 
-<div dir="rtl">
-
 </details>
 
 ### سازنده و مجوز انتشار (BSAL-1.0)
@@ -159,14 +159,12 @@ TimeHover/
   </tr>
 </table>
 
-> [!IMPORTANT]
-> **مجوز رسمی BSAL-1.0 (استفاده غیرتجاری و الزام حفظ نام سازنده):** استفاده شخصی، آموزشی، پژوهشی و بشردوستانه از این اثر کاملاً آزاد است؛ اما هرگونه استفاده تجاری، فروش، یا حذف و تغییر نام و لینک سازنده اصلی در نسخه‌های فورک‌شده اکیداً ممنوع است. متن کامل حقوقی در فایل [LICENSE](LICENSE) قرار دارد.
-
 </div>
 
----
+> [!IMPORTANT]
+> ‏**مجوز رسمی BSAL-1.0 (استفاده غیرتجاری و الزام حفظ نام سازنده):** استفاده شخصی، آموزشی، پژوهشی و بشردوستانه از این اثر کاملاً آزاد است؛ اما هرگونه استفاده تجاری، فروش، یا حذف و تغییر نام و لینک سازنده اصلی در نسخه‌های فورک‌شده اکیداً ممنوع است. متن کامل حقوقی در فایل [LICENSE](LICENSE) قرار دارد.
 
-<div dir="ltr">
+---
 
 ## 🇬🇧 English Overview
 
@@ -204,5 +202,3 @@ chmod +x install.sh && ./install.sh
 Designed and built by **Hamed Salehi** (*Creator & Security Researcher*) — [Telegram](https://t.me/Ham3d_Note) • [GitHub](https://github.com/Ham3d-s)
 
 Released under the **BSAL-1.0 (Non-Commercial Attribution License)**. Personal, educational, research, and humanitarian use is freely permitted. Commercial use, resale, or removal/obscuration of the original author's attribution and links in forks or derivative works is strictly prohibited without prior written consent. See [LICENSE](LICENSE) for full terms.
-
-</div>
