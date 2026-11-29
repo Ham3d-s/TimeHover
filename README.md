@@ -1,46 +1,50 @@
-<div align="center">
+&lt;div align=&quot;center&quot;&gt;
 
 # ⏱️ TimeHover
 
 **فقط موس رو ببر روی ساعت؛ بقیه‌ش با TimeHover**  
 *A whisper-light, Fluent Glass desktop assistant for Windows 10, Windows 11 & Linux — crafted for everyday Iranian workflows.*
 
-<p>
-  <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Ham3d-s/TimeHover?style=for-the-badge&color=10B981&label=Latest%20Release" alt="Latest Release" />
-  </a>
-  <a href="https://ham3d-s.github.io/TimeHover/">
-    <img src="https://img.shields.io/badge/Live-Landing%20Page-0EA5E9?style=for-the-badge" alt="Landing Page" />
-  </a>
-  <img src="https://img.shields.io/badge/Platform-Win10%20%7C%20Win11%20%7C%20Linux-6366F1?style=for-the-badge" alt="Platform" />
-  <img src="https://img.shields.io/badge/Size-~110%20KB%20Portable-1E293B?style=for-the-badge" alt="Portable Size" />
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-BSAL--1.0-F59E0B?style=for-the-badge" alt="License BSAL-1.0" />
-  </a>
-</p>
+&lt;p&gt;
+  &lt;a href=&quot;https://github.com/Ham3d-s/TimeHover/releases/latest&quot;&gt;
+    &lt;img src=&quot;https://img.shields.io/github/v/release/Ham3d-s/TimeHover?style=for-the-badge&amp;color=10B981&amp;label=Latest%20Release&quot; alt=&quot;Latest Release&quot; /&gt;
+  &lt;/a&gt;
+  &lt;a href=&quot;https://ham3d-s.github.io/TimeHover/&quot;&gt;
+    &lt;img src=&quot;https://img.shields.io/badge/Live-Landing%20Page-0EA5E9?style=for-the-badge&quot; alt=&quot;Landing Page&quot; /&gt;
+  &lt;/a&gt;
+  &lt;img src=&quot;https://img.shields.io/badge/Platform-Win10%20%7C%20Win11%20%7C%20Linux-6366F1?style=for-the-badge&quot; alt=&quot;Platform&quot; /&gt;
+  &lt;img src=&quot;https://img.shields.io/badge/Size-~110%20KB%20Portable-1E293B?style=for-the-badge&quot; alt=&quot;Portable Size&quot; /&gt;
+  &lt;a href=&quot;https://www.google.com/search?q=LICENSE&quot;&gt;
+    &lt;img src=&quot;https://img.shields.io/badge/License-BSAL--1.0-F59E0B?style=for-the-badge&quot; alt=&quot;License BSAL-1.0&quot; /&gt;
+  &lt;/a&gt;
+&lt;/p&gt;
 
-<p>
-  <a href="https://ham3d-s.github.io/TimeHover/">🌐 صفحه معرفی و پیش‌نمایش زنده</a>
-  &nbsp;•&nbsp;
-  <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">⬇️ دانلود آخرین نسخه</a>
-  &nbsp;•&nbsp;
-  <a href="https://t.me/Ham3d_Note">💬 تلگرام سازنده</a>
-  &nbsp;•&nbsp;
-  <a href="https://github.com/Ham3d-s">🐙 گیت‌هاب سازنده</a>
-</p>
+&lt;p dir=&quot;rtl&quot;&gt;
+  &lt;a href=&quot;https://ham3d-s.github.io/TimeHover/&quot;&gt;🌐 صفحه معرفی و پیش‌نمایش زنده&lt;/a&gt;
+  &amp;nbsp;•&amp;nbsp;
+  &lt;a href=&quot;https://github.com/Ham3d-s/TimeHover/releases/latest&quot;&gt;⬇️ دانلود آخرین نسخه&lt;/a&gt;
+  &amp;nbsp;•&amp;nbsp;
+  &lt;a href=&quot;https://t.me/Ham3d_Note&quot;&gt;💬 تلگرام سازنده&lt;/a&gt;
+  &amp;nbsp;•&amp;nbsp;
+  &lt;a href=&quot;https://github.com/Ham3d-s&quot;&gt;🐙 گیت‌هاب سازنده&lt;/a&gt;
+&lt;/p&gt;
 
-</div>
+&lt;/div&gt;
 
 ---
 
-<div dir="rtl">
+&lt;div dir=&quot;rtl&quot;&gt;
 
-## 🇮🇷 معرفی جامع (فارسی)
+## &rlm;🇮🇷 معرفی جامع (فارسی)
 
-**TimeHover** یک دستیار دسکتاپ بومی، فوق‌سبک (حدود ۱۱۰ کیلوبایت، بدون نیاز به نصب و بدون هیچ‌گونه وابستگی اضافی) با طراحی شیشه‌ای **Fluent Acrylic** است. به محض اینکه نشانگر ماوس را روی ساعت تسک‌بار ویندوز ۱۰ یا ۱۱ ببرید، بدون اینکه فوکوس پنجره فعال شما گرفته شود، یک پنجره شیشه‌ای روان بالا می‌آید و مهم‌ترین اطلاعات روزمره‌تان را در یک نگاه نمایش می‌دهد.
+&rlm;**TimeHover** یک دستیار دسکتاپ بومی، فوق‌سبک (حدود ۱۱۰ کیلوبایت، بدون نیاز به نصب و بدون هیچ‌گونه وابستگی اضافی) با طراحی شیشه‌ای **Fluent Acrylic** است. به محض اینکه نشانگر ماوس را روی ساعت تسک‌بار ویندوز ۱۰ یا ۱۱ ببرید، بدون اینکه فوکوس پنجره فعال شما گرفته شود، یک پنجره شیشه‌ای روان بالا می‌آید و مهم‌ترین اطلاعات روزمره‌تان را در یک نگاه نمایش می‌دهد.
+
+&lt;/div&gt;
 
 > [!TIP]
-> برای دیدن پیش‌نمایش زنده و تعاملی برنامه (تست تم‌ها، هاور ساعت و شبیه‌ساز هایبرنت برق من) وارد **[لندینگ پیج رسمی TimeHover](https://ham3d-s.github.io/TimeHover/)** شوید.
+> &rlm;برای دیدن پیش‌نمایش زنده و تعاملی برنامه (تست تم‌ها، هاور ساعت و شبیه‌ساز هایبرنت برق من) وارد **[لندینگ پیج رسمی TimeHover](https://ham3d-s.github.io/TimeHover/)** شوید.
+
+&lt;div dir=&quot;rtl&quot;&gt;
 
 ### جدول کامل امکانات و معماری فنی
 
@@ -65,24 +69,24 @@
 #### ۲. لینوکس (Ubuntu / Fedora / Arch)
 فایل `TimeHover-Linux.tar.gz` را از **[Releases](https://github.com/Ham3d-s/TimeHover/releases/latest)** دانلود و استخراج کنید، سپس دستور زیر را اجرا کنید:
 
-</div>
+&lt;/div&gt;
 
-<div dir="ltr">
+&lt;div dir=&quot;ltr&quot;&gt;
 
 ```bash
 chmod +x install.sh && ./install.sh
 ```
 
-</div>
-
-<div dir="rtl">
+&lt;/div&gt;
 
 > [!NOTE]
-> نسخه لینوکس تنها به `python3` و بسته استاندارد `python3-tk` نیاز دارد و بدون هیچ کتابخانه اضافی (`pip`) اجرا می‌شود.
+> &rlm;نسخه لینوکس تنها به `python3` و بسته استاندارد `python3-tk` نیاز دارد و بدون هیچ کتابخانه اضافی (`pip`) اجرا می‌شود.
 
-<details>
-<summary><strong>⚡ راهنمای فعال‌سازی خاموشی «برق من» (ورود پیامکی OTP یا توکن دستی)</strong></summary>
-<br />
+&lt;div dir=&quot;rtl&quot;&gt;
+
+&lt;details dir=&quot;rtl&quot;&gt;
+&lt;summary&gt;&lt;strong&gt;⚡ راهنمای فعال‌سازی خاموشی «برق من» (ورود پیامکی OTP یا توکن دستی)&lt;/strong&gt;&lt;/summary&gt;
+&lt;br /&gt;
 
 1. در پنجره TimeHover روی آیکون تنظیمات (`⚙`) بزنید و وارد تب **«برق من»** شوید.
 2. **شناسه قبض ۱۳ رقمی** منزل خود را وارد کنید.
@@ -90,25 +94,23 @@ chmod +x install.sh && ./install.sh
 4. **روش جایگزین (توکن دستی):** در مرورگر وارد `bargheman.com` شوید، با `F12` تب **Network** را باز کنید، صفحه خاموشی‌ها را ببینید و مقدار `Authorization` (پس از `Bearer `) را در فیلد توکن دستی کپی کنید.
 5. تمام اطلاعات شما صرفاً به‌صورت محلی در مسیر `%AppData%\TimeHover\settings.conf` روی سیستم خودتان ذخیره می‌شود.
 
-</details>
+&lt;/details&gt;
 
-<details>
-<summary><strong>🛡️ تنظیمات شبکه و سازگاری با v2rayN</strong></summary>
-<br />
+&lt;details dir=&quot;rtl&quot;&gt;
+&lt;summary&gt;&lt;strong&gt;🛡️ تنظیمات شبکه و سازگاری با v2rayN&lt;/strong&gt;&lt;/summary&gt;
+&lt;br /&gt;
 
 به‌صورت پیش‌فرض تمام سرویس‌ها روی **«پیش‌فرض سیستم»** تنظیم شده‌اند تا با قوانین مسیریابی `v2rayN` شما (مثل `IR-مستقیم، بقیه پراکسی`) سازگار باشند و در صورت خطا به‌طور خودکار مسیر جایگزین را امتحان کنند. در صورت نیاز می‌توانید در تب **«عمومی ← شبکه و پروکسی (v2rayN)»** پورت محلی (پیش‌فرض `127.0.0.1:10808`) و مسیر هر بخش (آب‌وهوا، تتر، `time.ir`، برق من) را جداگانه تعیین کنید.
 
-</details>
+&lt;/details&gt;
 
-<details>
-<summary><strong>🏗️ ساختار فنی مخزن و ساخت دستی از سورس</strong></summary>
-<br />
+&lt;details dir=&quot;rtl&quot;&gt;
+&lt;summary&gt;&lt;strong&gt;🏗️ ساختار فنی مخزن و ساخت دستی از سورس&lt;/strong&gt;&lt;/summary&gt;
+&lt;br /&gt;
 
 برای ساخت دستی روی ویندوز بدون نیاز به Visual Studio، وارد پوشه `src/` شده و روی `Build.bat` دابل‌کلیک کنید تا `TimeHover.exe` در کمتر از ۲ ثانیه با کامپایلر داخلی ویندوز (`csc.exe`) ساخته و اجرا شود.
 
-</div>
-
-<div dir="ltr">
+&lt;div dir=&quot;ltr&quot;&gt;
 
 ```text
 TimeHover/
@@ -136,37 +138,33 @@ TimeHover/
 └── .github/workflows/           # Automated Windows .exe & Linux .tar.gz GitHub Release CI/CD
 ```
 
-</div>
+&lt;/div&gt;
 
-<div dir="rtl">
-
-</details>
+&lt;/details&gt;
 
 ### سازنده و مجوز انتشار (BSAL-1.0)
 
-<table>
-  <tr>
-    <td align="center" width="110">
-      <img src="src/creator.jpg" alt="حامد صالحی" width="84" />
-    </td>
-    <td align="right">
-      <strong>حامد صالحی (Hamed Salehi)</strong> — <em>Creator &amp; Security Researcher</em><br />
-      طراح و توسعه‌دهنده TimeHover.<br /><br />
-      <a href="https://t.me/Ham3d_Note"><img src="https://img.shields.io/badge/Telegram-@Ham3d__Note-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
-      &nbsp;
-      <a href="https://github.com/Ham3d-s"><img src="https://img.shields.io/badge/GitHub-Ham3d--s-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
-    </td>
-  </tr>
-</table>
+&lt;table dir=&quot;rtl&quot;&gt;
+  &lt;tr&gt;
+    &lt;td align=&quot;center&quot; width=&quot;110&quot;&gt;
+      &lt;img src=&quot;src/creator.jpg&quot; alt=&quot;حامد صالحی&quot; width=&quot;84&quot; /&gt;
+    &lt;/td&gt;
+    &lt;td align=&quot;right&quot; dir=&quot;rtl&quot;&gt;
+      &lt;strong&gt;حامد صالحی (Hamed Salehi)&lt;/strong&gt; — &lt;em&gt;Creator &amp;amp; Security Researcher&lt;/em&gt;&lt;br /&gt;
+      طراح و توسعه‌دهنده TimeHover.&lt;br /&gt;&lt;br /&gt;
+      &lt;a href=&quot;https://t.me/Ham3d_Note&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Telegram-@Ham3d__Note-26A5E4?style=flat-square&amp;logo=telegram&amp;logoColor=white&quot; alt=&quot;Telegram&quot; /&gt;&lt;/a&gt;
+      &amp;nbsp;
+      &lt;a href=&quot;https://github.com/Ham3d-s&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/GitHub-Ham3d--s-181717?style=flat-square&amp;logo=github&amp;logoColor=white&quot; alt=&quot;GitHub&quot; /&gt;&lt;/a&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;/div&gt;
 
 > [!IMPORTANT]
-> **مجوز رسمی BSAL-1.0 (استفاده غیرتجاری و الزام حفظ نام سازنده):** استفاده شخصی، آموزشی، پژوهشی و بشردوستانه از این اثر کاملاً آزاد است؛ اما هرگونه استفاده تجاری، فروش، یا حذف و تغییر نام و لینک سازنده اصلی در نسخه‌های فورک‌شده اکیداً ممنوع است. متن کامل حقوقی در فایل [LICENSE](LICENSE) قرار دارد.
-
-</div>
+> &rlm;**مجوز رسمی BSAL-1.0 (استفاده غیرتجاری و الزام حفظ نام سازنده):** استفاده شخصی، آموزشی، پژوهشی و بشردوستانه از این اثر کاملاً آزاد است؛ اما هرگونه استفاده تجاری، فروش، یا حذف و تغییر نام و لینک سازنده اصلی در نسخه‌های فورک‌شده اکیداً ممنوع است. متن کامل حقوقی در فایل [LICENSE](https://www.google.com/search?q=LICENSE) قرار دارد.
 
 ---
-
-<div dir="ltr">
 
 ## 🇬🇧 English Overview
 
@@ -203,6 +201,4 @@ chmod +x install.sh && ./install.sh
 
 Designed and built by **Hamed Salehi** (*Creator & Security Researcher*) — [Telegram](https://t.me/Ham3d_Note) • [GitHub](https://github.com/Ham3d-s)
 
-Released under the **BSAL-1.0 (Non-Commercial Attribution License)**. Personal, educational, research, and humanitarian use is freely permitted. Commercial use, resale, or removal/obscuration of the original author's attribution and links in forks or derivative works is strictly prohibited without prior written consent. See [LICENSE](LICENSE) for full terms.
-
-</div>
+Released under the **BSAL-1.0 (Non-Commercial Attribution License)**. Personal, educational, research, and humanitarian use is freely permitted. Commercial use, resale, or removal/obscuration of the original author's attribution and links in forks or derivative works is strictly prohibited without prior written consent. See [LICENSE](https://www.google.com/search?q=LICENSE) for full terms.
