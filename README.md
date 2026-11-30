@@ -2,8 +2,7 @@
 
 # ⏱️ TimeHover
 
-**فقط موس رو ببر روی ساعت؛ بقیه‌ش با TimeHover**  
-*A whisper-light, Fluent Glass desktop assistant for Windows 10, Windows 11 & Linux — crafted for everyday Iranian workflows.*
+**فقط موس رو ببر روی ساعت؛ بقیه‌ش با تایم‌هاور**  
 
 <p>
   <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">
