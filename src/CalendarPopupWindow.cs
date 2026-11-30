@@ -72,6 +72,7 @@ namespace TimeHover
         private Border _aqiBadge;
         private TextBlock _aqiBadgeText;
         private TextBlock _aqiValueText;
+        private WeatherAqiSnapshot _lastWeatherSnap;
 
         // Smart 20-Day Holiday / Bridge Travel Card (auto-hidden when none)
         private Border _holidayCard;
@@ -434,6 +435,8 @@ namespace TimeHover
 
         public void ApplyWeatherSnapshot(WeatherAqiSnapshot snapshot)
         {
+            _lastWeatherSnap = snapshot;
+
             if (snapshot == null || !snapshot.HasData)
             {
                 _weatherGlyphText.Text = "☁";
@@ -460,19 +463,49 @@ namespace TimeHover
             _weatherRangeText.Text = string.Format("سردترین {0}°   •   گرم‌ترین {1}°",
                 CalendarEngine.ToPersianDigits(snapshot.MinTempC),
                 CalendarEngine.ToPersianDigits(snapshot.MaxTempC));
-            _weatherCard.ToolTip = CreateStyledTooltip(string.Format("منبع آب‌وهوا: {0}", snapshot.SourceName));
+
+            StringBuilder tip = new StringBuilder();
+            tip.AppendFormat("منبع آب‌وهوا: {0}", snapshot.SourceName);
+            if (snapshot.HasAqi)
+            {
+                tip.AppendLine();
+                tip.AppendFormat("شاخص آلودگی (US AQI): {0} — {1}",
+                    CalendarEngine.ToPersianDigits(snapshot.UsAqi), snapshot.AqiLabel);
+                if (snapshot.HasPm25)
+                {
+                    tip.AppendFormat("  (PM2.5: {0} µg/m³)",
+                        CalendarEngine.ToPersianDigits(snapshot.Pm25.ToString("0.#", CultureInfo.InvariantCulture)));
+                }
+                if (!string.IsNullOrEmpty(snapshot.AqiSourceNote))
+                {
+                    tip.AppendLine();
+                    tip.AppendFormat("منبع آلودگی هوا: {0}", snapshot.AqiSourceNote);
+                }
+            }
+            else
+            {
+                tip.AppendLine();
+                tip.Append("شاخص آلودگی هوا دریافت نشد (مسیر شبکه یا پروکسی آب‌وهوا را بررسی کنید)");
+            }
+            _weatherCard.ToolTip = CreateStyledTooltip(tip.ToString());
 
             if (snapshot.HasAqi)
             {
                 _aqiBadge.Visibility = Visibility.Visible;
                 _aqiBadge.Background = CreateBrush(snapshot.AqiBgHex);
                 _aqiBadgeText.Foreground = CreateBrush(snapshot.AqiColorHex);
+                _aqiValueText.Foreground = CreateBrush(_theme.IsLight ? "#334155" : "#CBD5E1");
                 _aqiBadgeText.Text = snapshot.AqiLabel;
                 _aqiValueText.Text = "شاخص " + CalendarEngine.ToPersianDigits(snapshot.UsAqi);
             }
             else
             {
-                _aqiBadge.Visibility = Visibility.Collapsed;
+                _aqiBadge.Visibility = Visibility.Visible;
+                _aqiBadge.Background = CreateBrush(_theme.IsLight ? "#1464748B" : "#1F334155");
+                _aqiBadgeText.Foreground = CreateBrush(_theme.TextMutedHex);
+                _aqiValueText.Foreground = CreateBrush(_theme.TextMutedHex);
+                _aqiBadgeText.Text = "آلودگی --";
+                _aqiValueText.Text = "نامشخص";
             }
         }
 
@@ -604,6 +637,58 @@ namespace TimeHover
             }
         }
 
+        private void GetDpiScaleForClock(TaskbarClockWatcher.RECT clockRect, out double dpiX, out double dpiY)
+        {
+            if (clockRect.Right > clockRect.Left && clockRect.Bottom > clockRect.Top)
+            {
+                int cx = clockRect.Left + (clockRect.Right - clockRect.Left) / 2;
+                int cy = clockRect.Top + (clockRect.Bottom - clockRect.Top) / 2;
+                WindowBlurHelper.GetMonitorDpiForPoint(cx, cy, out dpiX, out dpiY);
+                if (dpiX > 0.1 && dpiY > 0.1) return;
+            }
+            PresentationSource src = PresentationSource.FromVisual(this);
+            if (src != null && src.CompositionTarget != null)
+            {
+                dpiX = src.CompositionTarget.TransformToDevice.M11;
+                dpiY = src.CompositionTarget.TransformToDevice.M22;
+                if (dpiX > 0.1 && dpiY > 0.1) return;
+            }
+            WindowBlurHelper.GetSystemDpiScale(out dpiX, out dpiY);
+        }
+
+        // Resolve the WorkingArea (in WPF DIPs) of the monitor containing the hovered taskbar clock
+        private Rect GetWorkAreaForClock(TaskbarClockWatcher.RECT clockRect, double dpiX, double dpiY)
+        {
+            try
+            {
+                System.Drawing.Point pt;
+                if (clockRect.Right > clockRect.Left && clockRect.Bottom > clockRect.Top)
+                {
+                    int cx = clockRect.Left + (clockRect.Right - clockRect.Left) / 2;
+                    int cy = clockRect.Top + (clockRect.Bottom - clockRect.Top) / 2;
+                    pt = new System.Drawing.Point(cx, cy);
+                }
+                else
+                {
+                    pt = System.Windows.Forms.Cursor.Position;
+                }
+
+                System.Windows.Forms.Screen screen = System.Windows.Forms.Screen.FromPoint(pt);
+                if (screen != null)
+                {
+                    System.Drawing.Rectangle waPx = screen.WorkingArea;
+                    return new Rect(
+                        waPx.Left / dpiX,
+                        waPx.Top / dpiY,
+                        waPx.Width / dpiX,
+                        waPx.Height / dpiY);
+                }
+            }
+            catch { }
+
+            return SystemParameters.WorkArea;
+        }
+
         public void ShowNearClock(TaskbarClockWatcher.RECT clockRect)
         {
             _isHiding = false;
@@ -620,17 +705,12 @@ namespace TimeHover
             Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             UpdateLayout();
 
-            double dpiX = 1.0, dpiY = 1.0;
-            PresentationSource src = PresentationSource.FromVisual(this);
-            if (src != null && src.CompositionTarget != null)
-            {
-                dpiX = src.CompositionTarget.TransformToDevice.M11;
-                dpiY = src.CompositionTarget.TransformToDevice.M22;
-            }
+            double dpiX, dpiY;
+            GetDpiScaleForClock(_lastClockRect, out dpiX, out dpiY);
 
             double popupW = (ActualWidth > 100) ? ActualWidth : ((DesiredSize.Width > 100) ? DesiredSize.Width : 416);
             double popupH = (ActualHeight > 80) ? ActualHeight : ((DesiredSize.Height > 80) ? DesiredSize.Height : 380);
-            Rect workArea = SystemParameters.WorkArea;
+            Rect workArea = GetWorkAreaForClock(clockRect, dpiX, dpiY);
 
             double targetLeft, targetTop;
             if (clockRect.Right > clockRect.Left && clockRect.Bottom > clockRect.Top)
@@ -638,9 +718,10 @@ namespace TimeHover
                 double clockRight = clockRect.Right / dpiX;
                 double clockTop = clockRect.Top / dpiY;
                 double clockBottom = clockRect.Bottom / dpiY;
+                double workMidY = workArea.Top + (workArea.Height / 2.0);
 
                 targetLeft = clockRight - popupW + 6;
-                targetTop = (clockTop > workArea.Height / 2) ? (clockTop - popupH - 10) : (clockBottom + 10);
+                targetTop = (clockTop > workMidY) ? (clockTop - popupH - 10) : (clockBottom + 10);
             }
             else
             {
@@ -694,11 +775,14 @@ namespace TimeHover
             _rootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.97, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
         }
 
-                private void UpdateSettingsScrollHeight()
+        private void UpdateSettingsScrollHeight()
         {
             if (_settingsScroll == null) return;
+            double dpiX, dpiY;
+            GetDpiScaleForClock(_lastClockRect, out dpiX, out dpiY);
+            Rect wa = GetWorkAreaForClock(_lastClockRect, dpiX, dpiY);
             double scale = Math.Max(0.85, _settings.UiScale);
-            double maxUnscaledTotal = (SystemParameters.WorkArea.Height - 36.0) / scale;
+            double maxUnscaledTotal = (wa.Height - 36.0) / scale;
             // Reserve ~185px unscaled for Settings header, tabs, save button, and card margins
             _settingsScroll.MaxHeight = Math.Max(180.0, Math.Min(430.0, maxUnscaledTotal - 185.0));
         }
@@ -710,14 +794,9 @@ namespace TimeHover
             double h = (ActualHeight > 80) ? ActualHeight : Height;
             if (double.IsNaN(w) || double.IsNaN(h) || w <= 0 || h <= 0) return;
 
-            Rect wa = SystemParameters.WorkArea;
-            double dpiX = 1.0, dpiY = 1.0;
-            PresentationSource src = PresentationSource.FromVisual(this);
-            if (src != null && src.CompositionTarget != null)
-            {
-                dpiX = src.CompositionTarget.TransformToDevice.M11;
-                dpiY = src.CompositionTarget.TransformToDevice.M22;
-            }
+            double dpiX, dpiY;
+            GetDpiScaleForClock(_lastClockRect, out dpiX, out dpiY);
+            Rect wa = GetWorkAreaForClock(_lastClockRect, dpiX, dpiY);
 
             double targetLeft = Left;
             double targetTop = Top;
@@ -727,8 +806,9 @@ namespace TimeHover
                 double clockRight = _lastClockRect.Right / dpiX;
                 double clockTop = _lastClockRect.Top / dpiY;
                 double clockBottom = _lastClockRect.Bottom / dpiY;
+                double waMidY = wa.Top + (wa.Height / 2.0);
                 targetLeft = clockRight - w + 6;
-                targetTop = (clockTop > wa.Height / 2) ? (clockTop - h - 8) : (clockBottom + 8);
+                targetTop = (clockTop > waMidY) ? (clockTop - h - 8) : (clockBottom + 8);
             }
 
             if (targetLeft + w > wa.Right - 6) targetLeft = wa.Right - w - 6;
@@ -743,13 +823,13 @@ namespace TimeHover
         public Rect? GetScreenBoundsPixels()
         {
             if (!IsVisible) return null;
-            double dpiX = 1.0, dpiY = 1.0;
-            PresentationSource src = PresentationSource.FromVisual(this);
-            if (src != null && src.CompositionTarget != null)
+            Rect winRect;
+            if (WindowBlurHelper.TryGetWindowRectPixels(this, out winRect))
             {
-                dpiX = src.CompositionTarget.TransformToDevice.M11;
-                dpiY = src.CompositionTarget.TransformToDevice.M22;
+                return winRect;
             }
+            double dpiX, dpiY;
+            GetDpiScaleForClock(_lastClockRect, out dpiX, out dpiY);
             return new Rect(Left * dpiX, Top * dpiY, ActualWidth * dpiX, ActualHeight * dpiY);
         }
 
@@ -901,6 +981,7 @@ namespace TimeHover
             StyleGlassCard(_weatherCard);
             _weatherTempText.Foreground = CreateBrush(_theme.TextPrimaryHex);
             _weatherRangeText.Foreground = CreateBrush(_theme.TextMutedHex);
+            if (_lastWeatherSnap != null) ApplyWeatherSnapshot(_lastWeatherSnap);
 
             StyleGlassCard(_usdtCard);
             _usdtIconBadge.Background = CreateBrush(_theme.AccentSoftHex);
@@ -1819,7 +1900,7 @@ namespace TimeHover
             otpRow.Children.Add(verifyOtpBtn);
             cs.Children.Add(otpRow);
 
-            _lblOtpStatus = new TextBlock { FontSize = 10.3, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4), Visibility = Visibility.Collapsed };
+            _lblOtpStatus = new TextBlock { FontSize = 10.3, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify, Margin = new Thickness(0, 2, 0, 4), Visibility = Visibility.Collapsed };
             cs.Children.Add(_lblOtpStatus);
 
             _chkAutoOtp = CreateDarkCheckBox("ارسال خودکار کد پیامکی هنگام انقضای توکن");
@@ -2141,7 +2222,7 @@ namespace TimeHover
 
         private static TextBlock CreateFieldLabel(string text)
         {
-            return new TextBlock { Text = text, FontSize = 11, Foreground = CreateBrush("#CBD5E1"), VerticalAlignment = VerticalAlignment.Center };
+            return new TextBlock { Text = text, FontSize = 11, Foreground = CreateBrush("#CBD5E1"), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify };
         }
 
         private static Button CreateTabButton(string text)
@@ -2167,7 +2248,7 @@ namespace TimeHover
 
         private static CheckBox CreateDarkCheckBox(string label)
         {
-            return new CheckBox { Content = label, Foreground = CreateBrush("#E2E8F0"), FontSize = 11.2, Margin = new Thickness(0, 3.5, 0, 3.5), Cursor = Cursors.Hand };
+            return new CheckBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify }, Foreground = CreateBrush("#E2E8F0"), FontSize = 11.2, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 3.5, 0, 3.5), Cursor = Cursors.Hand };
         }
 
         private static TextBox CreateDarkTextBox()

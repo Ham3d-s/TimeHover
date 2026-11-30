@@ -57,6 +57,7 @@ namespace TimeHover
         private bool _hoveringClock;
         private DateTime _clockEnterTime;
         private DateTime _lastActiveTime;
+        private RECT _lastFiredClockRect;
 
         private const int HoverDelayMs = 140;
         private const int LeaveGraceMs = 280;
@@ -82,6 +83,14 @@ namespace TimeHover
             List<RECT> rects = FindAllClockRects();
             if (rects.Count > 0) return rects[0];
             return new RECT();
+        }
+
+        private static bool IsSameClockRect(RECT a, RECT b)
+        {
+            return Math.Abs(a.Left - b.Left) <= 24 &&
+                   Math.Abs(a.Top - b.Top) <= 24 &&
+                   Math.Abs(a.Right - b.Right) <= 24 &&
+                   Math.Abs(a.Bottom - b.Bottom) <= 24;
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -128,8 +137,15 @@ namespace TimeHover
                     _hoveringClock = true;
                     _clockEnterTime = now;
                 }
+                else if (popupVisible && !IsSameClockRect(matchedClock, _lastFiredClockRect))
+                {
+                    // User moved directly to a clock on another monitor while popup was visible
+                    _lastFiredClockRect = matchedClock;
+                    if (HoverEnterClock != null) HoverEnterClock(matchedClock);
+                }
                 else if (!popupVisible && (now - _clockEnterTime).TotalMilliseconds >= HoverDelayMs)
                 {
+                    _lastFiredClockRect = matchedClock;
                     if (HoverEnterClock != null) HoverEnterClock(matchedClock);
                 }
             }
@@ -138,15 +154,46 @@ namespace TimeHover
                 _hoveringClock = false;
                 if (popupVisible && !overPopup && (now - _lastActiveTime).TotalMilliseconds >= LeaveGraceMs)
                 {
+                    _lastFiredClockRect = new RECT();
                     if (HoverLeaveAll != null) HoverLeaveAll();
                 }
+            }
+        }
+
+        private static RECT BuildTrailingClockFallback(RECT barRect)
+        {
+            int barW = barRect.Right - barRect.Left;
+            int barH = barRect.Bottom - barRect.Top;
+            if (barW >= barH)
+            {
+                // Horizontal taskbar (bottom or top): scale clock zone width with taskbar height/DPI
+                int clockW = Math.Min(180, Math.Max(96, barH * 2 + 16));
+                return new RECT
+                {
+                    Left = Math.Max(barRect.Left, barRect.Right - clockW),
+                    Top = barRect.Top,
+                    Right = barRect.Right,
+                    Bottom = barRect.Bottom
+                };
+            }
+            else
+            {
+                // Vertical taskbar (left or right)
+                int clockH = Math.Min(120, Math.Max(64, barW));
+                return new RECT
+                {
+                    Left = barRect.Left,
+                    Top = Math.Max(barRect.Top, barRect.Bottom - clockH),
+                    Right = barRect.Right,
+                    Bottom = barRect.Bottom
+                };
             }
         }
 
         // Supports BOTH Windows 10 (TrayClockWClass) AND Windows 11 (XAML TrayNotifyWnd clock zone)
         private static List<RECT> FindAllClockRects()
         {
-            List<RECT> results = new List<RECT>(2);
+            List<RECT> results = new List<RECT>(4);
 
             IntPtr trayWnd = FindWindow("Shell_TrayWnd", null);
             if (trayWnd != IntPtr.Zero && IsWindowVisible(trayWnd))
@@ -167,38 +214,25 @@ namespace TimeHover
                         }
                     }
 
-                    // Windows 11 fallback: XAML clock sits in the trailing ~96px of TrayNotifyWnd
+                    // Windows 11 fallback: XAML clock sits in the trailing zone of TrayNotifyWnd
                     if (!foundWin10Clock)
                     {
                         RECT nr;
                         if (GetWindowRect(notifyWnd, out nr) && (nr.Right > nr.Left) && (nr.Bottom > nr.Top))
                         {
-                            RECT win11Clock = new RECT
-                            {
-                                Left = Math.Max(nr.Left, nr.Right - 96),
-                                Top = nr.Top,
-                                Right = nr.Right,
-                                Bottom = nr.Bottom
-                            };
-                            results.Add(win11Clock);
+                            results.Add(BuildTrailingClockFallback(nr));
                             foundWin10Clock = true;
                         }
                     }
                 }
 
-                // Final fallback if TrayNotifyWnd is hidden on newer Win11 builds: trailing 96px of Shell_TrayWnd
+                // Final fallback if TrayNotifyWnd is hidden on newer Win11 builds: trailing zone of Shell_TrayWnd
                 if (!foundWin10Clock)
                 {
                     RECT tr;
                     if (GetWindowRect(trayWnd, out tr) && (tr.Right > tr.Left) && (tr.Bottom > tr.Top))
                     {
-                        results.Add(new RECT
-                        {
-                            Left = Math.Max(tr.Left, tr.Right - 96),
-                            Top = tr.Top,
-                            Right = tr.Right,
-                            Bottom = tr.Bottom
-                        });
+                        results.Add(BuildTrailingClockFallback(tr));
                     }
                 }
             }
@@ -213,6 +247,10 @@ namespace TimeHover
                 if (IsWindowVisible(secondaryTray))
                 {
                     IntPtr clockBtn = FindWindowEx(secondaryTray, IntPtr.Zero, "ClockButton", null);
+                    if (clockBtn == IntPtr.Zero)
+                    {
+                        clockBtn = FindWindowEx(secondaryTray, IntPtr.Zero, "TrayClockWClass", null);
+                    }
                     RECT r;
                     if (clockBtn != IntPtr.Zero && GetWindowRect(clockBtn, out r) && (r.Right > r.Left) && (r.Bottom > r.Top))
                     {
@@ -220,7 +258,7 @@ namespace TimeHover
                     }
                     else if (GetWindowRect(secondaryTray, out r) && (r.Right > r.Left) && (r.Bottom > r.Top))
                     {
-                        results.Add(new RECT { Left = Math.Max(r.Left, r.Right - 96), Top = r.Top, Right = r.Right, Bottom = r.Bottom });
+                        results.Add(BuildTrailingClockFallback(r));
                     }
                 }
             }

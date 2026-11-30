@@ -12,7 +12,7 @@ namespace TimeHover
 {
     public static class AboutCreatorBuilder
     {
-        public const string AppVersion = "v4.4.0";
+        public const string AppVersion = "v1.0.0";
         public const string TelegramUrl = "https://t.me/Ham3d_Note";
         public const string GitHubUrl = "https://github.com/Ham3d-s";
 
@@ -175,6 +175,7 @@ namespace TimeHover
                 FontSize = 10.8,
                 Foreground = Brush("#CBD5E1"),
                 TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Justify,
                 LineHeight = 17
             });
 
@@ -219,14 +220,28 @@ namespace TimeHover
                 Foreground = Brush("#34D399"),
                 Margin = new Thickness(0, 0, 0, 5)
             });
-            featStack.Children.Add(new TextBlock
+
+            string[] features = new string[]
             {
-                Text = "• تقویم زنده شمسی، قمری و میلادی متصل به time.ir\n• میانگین لحظه‌ای تتر از ۵ صرافی معتبر بدون نیاز به توکن\n• آب‌وهوا (فعلی/سردترین/گرم‌ترین) و شاخص آلودگی هوا (AQI)\n• استعلام خاموشی برق من، OTP درون‌برنامه‌ای، هشدار صوتی و هایبرنت هوشمند\n• تشخیص هوشمند تعطیلات متصل و فرصت‌های سفر با مرخصی در ۲۰ روز آینده",
-                FontSize = 10.5,
-                Foreground = Brush("#CBD5E1"),
-                TextWrapping = TextWrapping.Wrap,
-                LineHeight = 17
-            });
+                "• تقویم زنده شمسی، قمری و میلادی متصل به time.ir با پشتیبانی چندمانیتوره",
+                "• میانگین لحظه‌ای تتر از ۵ صرافی معتبر بدون نیاز به توکن",
+                "• آب‌وهوا (فعلی/سردترین/گرم‌ترین) و شاخص آلودگی هوا (AQI) از منابع ایرانی و جهانی",
+                "• استعلام خاموشی برق من، OTP درون‌برنامه‌ای، هشدار صوتی و هایبرنت هوشمند",
+                "• تشخیص هوشمند تعطیلات متصل و فرصت‌های سفر با مرخصی در ۲۰ روز آینده"
+            };
+            for (int i = 0; i < features.Length; i++)
+            {
+                featStack.Children.Add(new TextBlock
+                {
+                    Text = features[i],
+                    FontSize = 10.5,
+                    Foreground = Brush("#CBD5E1"),
+                    TextWrapping = TextWrapping.Wrap,
+                    TextAlignment = TextAlignment.Justify,
+                    LineHeight = 17,
+                    Margin = new Thickness(0, 0, 0, (i == features.Length - 1) ? 0 : 3)
+                });
+            }
             featCard.Child = featStack;
             root.Children.Add(featCard);
 
@@ -277,6 +292,7 @@ namespace TimeHover
                 FontSize = 10.3,
                 Foreground = Brush("#E2E8F0"),
                 TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Justify,
                 LineHeight = 16.5
             });
 

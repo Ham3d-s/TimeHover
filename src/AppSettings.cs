@@ -1,12 +1,15 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace TimeHover
 {
     public class AppSettings
     {
+        private const string DpapiPrefix = "DPAPI:";
+
         // General modules
         public bool ShowMonthlyCalendar { get; set; }
         public bool ShowUsdtPrice { get; set; }
@@ -24,7 +27,7 @@ namespace TimeHover
         public int MaxBridgeLeaveDays { get; set; }
         public int MinTripDays { get; set; }
 
-        // BargheMan credentials & OTP
+        // BargheMan credentials & OTP (token encrypted locally via Windows DPAPI)
         public string BargheManBillId { get; set; }
         public string BargheManToken { get; set; }
         public string BargheManMobile { get; set; }
@@ -57,10 +60,10 @@ namespace TimeHover
         public bool ProxyEnabled { get; set; }
         public string ProxyHost { get; set; }
         public int ProxyPort { get; set; }
-        public string RouteWeather { get; set; }   // "Auto" (prefers v2rayN), "Proxy", "Direct"
-        public string RouteUsdt { get; set; }      // "Direct" (recommended for IR exchanges)
-        public string RouteTimeIr { get; set; }    // "Direct"
-        public string RouteBargheMan { get; set; } // "Direct"
+        public string RouteWeather { get; set; }
+        public string RouteUsdt { get; set; }
+        public string RouteTimeIr { get; set; }
+        public string RouteBargheMan { get; set; }
 
         public AppSettings()
         {
@@ -105,7 +108,7 @@ namespace TimeHover
 
             ProxyEnabled = true;
             ProxyHost = "127.0.0.1";
-            ProxyPort = 10808; // Default v2rayN mixed HTTP/SOCKS port
+            ProxyPort = 10808;
             RouteWeather = "System";
             RouteUsdt = "System";
             RouteTimeIr = "System";
@@ -118,6 +121,42 @@ namespace TimeHover
             string dir = Path.Combine(appData, "TimeHover");
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
             return Path.Combine(dir, "settings.conf");
+        }
+
+        private static string ProtectSecret(string plainText)
+        {
+            if (string.IsNullOrWhiteSpace(plainText)) return string.Empty;
+            try
+            {
+                byte[] raw = Encoding.UTF8.GetBytes(plainText.Trim());
+                byte[] enc = ProtectedData.Protect(raw, null, DataProtectionScope.CurrentUser);
+                return DpapiPrefix + Convert.ToBase64String(enc);
+            }
+            catch
+            {
+                return plainText.Trim();
+            }
+        }
+
+        private static string UnprotectSecret(string stored)
+        {
+            if (string.IsNullOrWhiteSpace(stored)) return string.Empty;
+            string s = stored.Trim();
+            if (!s.StartsWith(DpapiPrefix, StringComparison.Ordinal))
+            {
+                // Backward compatibility with older plaintext settings.conf
+                return s;
+            }
+            try
+            {
+                byte[] enc = Convert.FromBase64String(s.Substring(DpapiPrefix.Length));
+                byte[] raw = ProtectedData.Unprotect(enc, null, DataProtectionScope.CurrentUser);
+                return Encoding.UTF8.GetString(raw);
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         public static AppSettings Load()
@@ -139,9 +178,9 @@ namespace TimeHover
                     string key = line.Substring(0, idx).Trim();
                     string val = line.Substring(idx + 1).Trim();
 
-                    bool b;
-                    int n;
-                    double d;
+                    bool b = false;
+                    int n = 0;
+                    double d = 0;
 
                     if (key == "ShowMonthlyCalendar" && bool.TryParse(val, out b)) s.ShowMonthlyCalendar = b;
                     else if (key == "ShowUsdtPrice" && bool.TryParse(val, out b)) s.ShowUsdtPrice = b;
@@ -155,7 +194,7 @@ namespace TimeHover
                     else if (key == "MaxBridgeLeaveDays" && int.TryParse(val, out n) && n >= 0 && n <= 2) s.MaxBridgeLeaveDays = n;
                     else if (key == "MinTripDays" && int.TryParse(val, out n) && n >= 2 && n <= 6) s.MinTripDays = n;
                     else if (key == "BargheManBillId") s.BargheManBillId = val;
-                    else if (key == "BargheManToken") s.BargheManToken = val;
+                    else if (key == "BargheManToken") s.BargheManToken = UnprotectSecret(val);
                     else if (key == "BargheManMobile") s.BargheManMobile = val;
                     else if (key == "BargheManAutoOtp" && bool.TryParse(val, out b)) s.BargheManAutoOtp = b;
                     else if (key == "ThemeId" && !string.IsNullOrEmpty(val)) s.ThemeId = val;
@@ -206,7 +245,7 @@ namespace TimeHover
                 sb.AppendLine("MaxBridgeLeaveDays=" + MaxBridgeLeaveDays.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("MinTripDays=" + MinTripDays.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("BargheManBillId=" + (BargheManBillId ?? string.Empty).Trim());
-                sb.AppendLine("BargheManToken=" + (BargheManToken ?? string.Empty).Trim());
+                sb.AppendLine("BargheManToken=" + ProtectSecret(BargheManToken));
                 sb.AppendLine("BargheManMobile=" + (BargheManMobile ?? string.Empty).Trim());
                 sb.AppendLine("BargheManAutoOtp=" + BargheManAutoOtp);
                 sb.AppendLine("ThemeId=" + (ThemeId ?? "emerald"));

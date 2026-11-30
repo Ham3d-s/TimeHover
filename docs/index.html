@@ -54,6 +54,10 @@
     }
     .spin-anim { animation: spinOnce 0.65s cubic-bezier(0.4, 0, 0.2, 1); }
     .ltr { direction: ltr; unicode-bidi: isolate; }
+    .text-justify-fa {
+      text-align: justify;
+      text-justify: inter-word;
+    }
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -82,7 +86,7 @@
         </span>
         <div>
           <span class="block text-sm font-bold text-white sm:text-base">TimeHover</span>
-          <span id="nav-ver" class="ltr block text-[10px] font-medium text-emerald-400">v4.4.0</span>
+          <span id="nav-ver" class="ltr block text-[10px] font-medium text-emerald-400">v1.0.0</span>
         </div>
       </a>
 
@@ -124,7 +128,7 @@
           </span>
         </h1>
 
-        <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base sm:leading-8">
+        <p class="text-justify-fa mt-4 text-sm leading-relaxed text-slate-300 sm:text-base sm:leading-8">
           همه‌مون روزی چند بار گوشه صفحه رو نگاه می‌کنیم ببینیم امروز چندمه، هوا چطوره، تتر چند شده یا برق خونه‌مون کی قراره بره. به‌جای اینکه هی سایت و اپلیکیشن باز کنی، فقط موس رو بیار روی ساعت؛ یه پنجره شیشه‌ای آروم بالا میاد، همه‌چیز رو تمیز نشونت میده و تا موس رو برداری، محو میشه.
         </p>
 
@@ -146,7 +150,7 @@
         </div>
 
         <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
-          <span id="hero-meta-ver" class="ltr text-slate-300">v4.4.0</span>
+          <span id="hero-meta-ver" class="ltr text-slate-300">v1.0.0</span>
           <span id="hero-meta-size">کمتر از ۱۵۰ کیلوبایت</span>
           <span>بدون نصب و بدون تبلیغ</span>
         </div>
@@ -303,7 +307,7 @@
         <div class="glass rounded-2xl p-6">
           <span class="inline-block rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-300">۸ صبح، قبل از بیرون رفتن</span>
           <h3 class="mt-3 text-base font-bold text-white">سردترین و گرم‌ترین هوا + آلودگی</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+          <p class="text-justify-fa mt-2 text-sm leading-relaxed text-slate-300">
             با یه نگاه می‌فهمی امروز کاپشن لازمه یا نه و هوا پاکه یا آلوده. اگه یه سایت هواشناسی قطع بود، خودش بی‌صدا میره سراغ منبع بعدی.
           </p>
         </div>
@@ -311,7 +315,7 @@
         <div class="glass rounded-2xl p-6">
           <span class="inline-block rounded-lg bg-violet-500/15 px-2.5 py-1 text-xs font-bold text-violet-300">وسط هفته، پای سیستم</span>
           <h3 class="mt-3 text-base font-bold text-white">تتر واقعی + فرصت سفر ۲۰ روز آینده</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+          <p class="text-justify-fa mt-2 text-sm leading-relaxed text-slate-300">
             میانگین قیمت تتر رو از ۵ تا صرافی معتبر برات میاره و اگه توی ۲۰ روز آینده تعطیلات به هم چسبیده بود یا با یه روز مرخصی می‌شد ۴ روز بری سفر، خودش بهت میگه.
           </p>
         </div>
@@ -319,7 +323,7 @@
         <div class="glass rounded-2xl p-6">
           <span class="inline-block rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300">۵ دقیقه قبل از قطع برق</span>
           <h3 class="mt-3 text-base font-bold text-white">زنگ هشدار + هایبرنت خودکار</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">
+          <p class="text-justify-fa mt-2 text-sm leading-relaxed text-slate-300">
             ۳ ساعت و نیم‌ساعت قبل بهت خبر میده. ۵ دقیقه مونده به قطع برق هم اگه لغوش نکنی، سیستم رو امن هایبرنت می‌کنه تا نه فایلت بپره، نه به قطعات آسیب برسه.
           </p>
         </div>
@@ -338,7 +342,7 @@
             </div>
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-lg text-amber-400">⚡</span>
           </div>
-          <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+          <p class="text-justify-fa mt-2.5 text-sm leading-relaxed text-slate-300">
             دیگه لازم نیست وسط کار استرس داشته باشی برق کی میره. هر وقت بخوای می‌تونی با یه کلیک لغوش کنی و اگه پای سیستم نباشی، خودش کار رو جمع می‌کنه.
           </p>
           <button id="sim-hibernate-btn" type="button"
@@ -352,7 +356,7 @@
               <span class="text-xs font-bold text-amber-300">⚡ ۵ دقیقه تا قطع برق منزل شما</span>
               <span id="sim-hiber-timer" class="text-xs font-bold text-rose-300">۹۰ ثانیه تا هایبرنت...</span>
             </div>
-            <p class="mt-1.5 text-[11px] text-slate-300">برای حفظ برنامه‌های باز، ویندوز به‌صورت خودکار وارد حالت هایبرنت میشه.</p>
+            <p class="text-justify-fa mt-1.5 text-[11px] leading-relaxed text-slate-300">برای حفظ برنامه‌های باز، ویندوز به‌صورت خودکار وارد حالت هایبرنت میشه.</p>
             <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div id="sim-hiber-bar" class="h-full bg-amber-400 transition-all duration-1000" style="width:100%"></div>
             </div>
@@ -372,7 +376,7 @@
             </div>
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-500/15 text-lg text-violet-400">✈</span>
           </div>
-          <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+          <p class="text-justify-fa mt-2.5 text-sm leading-relaxed text-slate-300">
             هر وقت توی ۲۰ روز آینده تعطیلات متصل باشه یا با ۱ روز مرخصی بشه ۴ روز رفت سفر، یه کارت خوشگل نشونت میده؛ اگه خبری نباشه، کلّاً مخفی می‌مونه تا صفحه‌ت خلوت باشه.
           </p>
 
@@ -401,7 +405,7 @@
             <h2 class="mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">دانلود کن و همون لحظه اجرا کن</h2>
           </div>
           <span id="dl-ver-badge" class="ltr self-start rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-300 md:self-auto">
-            نسخه فعلی: v4.4.0
+            نسخه فعلی: v1.0.0
           </span>
         </div>
 
@@ -412,7 +416,7 @@
               <h3 class="text-base font-bold text-white">ویندوز ۱۰ و ویندوز ۱۱</h3>
               <span class="ltr rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">TimeHover.exe</span>
             </div>
-            <p class="mt-2 text-xs leading-relaxed text-slate-300">
+            <p class="text-justify-fa mt-2 text-xs leading-relaxed text-slate-300">
               یه فایل تک و سبک بدون نیاز به نصب. فقط روش دابل‌کلیک کن؛ کنار ساعت می‌شینه و با یه هاور باز میشه.
             </p>
             <div class="mt-4 flex flex-wrap gap-2.5">
@@ -425,6 +429,9 @@
                 <span>سورس‌کد (.zip)</span>
               </a>
             </div>
+            <p class="text-justify-fa mt-3 text-[11px] leading-relaxed text-slate-400">
+              نکته امنیتی ویندوز: در صورت نمایش پیام SmartScreen در اولین اجرا، روی «More info» و سپس «Run anyway» بزنید؛ برای اطمینان کامل می‌توانید هش فایل را با <span class="ltr text-slate-300">SHA256SUMS.txt</span> در صفحه ریلیز مقایسه کنید.
+            </p>
           </div>
 
           <!-- Linux Card -->
@@ -433,7 +440,7 @@
               <h3 class="text-base font-bold text-white">لینوکس (Ubuntu / Fedora / Arch)</h3>
               <span class="ltr rounded-md bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-300">TimeHover-Linux.tar.gz</span>
             </div>
-            <p class="mt-2 text-xs leading-relaxed text-slate-300">
+            <p class="text-justify-fa mt-2 text-xs leading-relaxed text-slate-300">
               نسخه سبک پایتون با تقویم سه‌گانه، قیمت تتر، آب‌وهوا و برق من؛ فقط با اجرای <code class="ltr rounded bg-white/10 px-1.5 py-0.5 text-sky-200">./install.sh</code> آماده کار میشه.
             </p>
             <div class="mt-4">
@@ -452,7 +459,7 @@
       <div class="glass rounded-3xl p-6 sm:p-8">
         <div class="mb-6 flex items-center justify-between border-b border-white/[0.08] pb-4">
           <h2 class="text-base font-extrabold text-white sm:text-xl">معرفی TimeHover و سازنده اثر</h2>
-          <span id="about-ver-pill" class="ltr rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">v4.4.0</span>
+          <span id="about-ver-pill" class="ltr rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">v1.0.0</span>
         </div>
 
         <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
@@ -472,7 +479,7 @@
                 Creator &amp; Security Researcher
               </span>
             </div>
-            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+            <p class="text-justify-fa mt-3 text-sm leading-relaxed text-slate-300">
               طراح و سازنده TimeHover؛ یه ابزار سبک و تمیز که برای راحت‌تر کردن کارهای روزمره خودم و بقیه کاربرای ایرانی ساختم و کاملاً متن‌باز منتشرش کردم.
             </p>
 
@@ -494,7 +501,7 @@
             <h4 class="text-sm font-bold text-amber-200">مجوز انتشار، مالکیت معنوی و ارتباط با سازنده</h4>
             <span class="ltr rounded-md bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-300">BSAL-1.0</span>
           </div>
-          <p class="text-xs leading-relaxed text-slate-200 sm:text-sm">
+          <p class="text-justify-fa text-xs leading-relaxed text-slate-200 sm:text-sm">
             این اثر تحت مجوز رسمی استفاده غیرتجاری و الزام حفظ نام سازنده (<strong>BSAL-1.0</strong>) منتشر شده است. استفاده شخصی، آموزشی و بشردوستانه کاملاً آزاد است، اما هرگونه استفاده تجاری یا حذف نام و لینک سازنده اصلی در نسخه‌های فورک‌شده اکیداً ممنوع است. برای ارسال پیشنهاد، ایده یا گزارش باگ از طریق تلگرام یا گیت‌هاب در تماس باشید.
           </p>
         </div>
