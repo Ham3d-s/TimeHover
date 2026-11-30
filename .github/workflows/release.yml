@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release version tag (e.g. v4.4.0)'
+        description: 'Release version tag (e.g. v1.0.0)'
         required: true
-        default: 'v4.4.0'
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -38,6 +38,7 @@ jobs:
           set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
           "%FW%\csc.exe" /nologo /target:winexe /optimize+ /utf8output ^
             /win32icon:src\TimeHover.ico ^
+            /win32manifest:src\app.manifest ^
             /resource:src\creator.jpg,TimeHover.creator.jpg ^
             /out:TimeHover.exe ^
             /r:"%FW%\WPF\PresentationCore.dll" ^
@@ -47,6 +48,8 @@ jobs:
             /r:"%FW%\System.Net.Http.dll" ^
             /r:"%FW%\System.Drawing.dll" ^
             /r:"%FW%\System.Windows.Forms.dll" ^
+            /r:"%FW%\System.Security.dll" ^
+            src\AssemblyInfo.cs ^
             src\Program.cs ^
             src\AppSettings.cs ^
             src\NetworkClientFactory.cs ^
@@ -64,11 +67,28 @@ jobs:
             src\CalendarPopupWindow.cs ^
             src\TrayIconManager.cs
 
+      - name: Optional Authenticode Code Signing (when PFX secrets are configured)
+        shell: pwsh
+        env:
+          PFX_B64: ${{ secrets.CODE_SIGN_PFX_BASE64 }}
+          PFX_PASS: ${{ secrets.CODE_SIGN_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PFX_B64)) {
+            Write-Host "CODE_SIGN_PFX_BASE64 secret not set; skipping Authenticode signing."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:PFX_B64))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw "signtool.exe not found on runner." }
+          & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfxPath /p $env:PFX_PASS /d "TimeHover" /du "https://github.com/Ham3d-s/TimeHover" TimeHover.exe
+          Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+
       - name: Package Linux edition, source archive & SHA256 checksum
         shell: pwsh
         run: |
           tar -czf TimeHover-Linux.tar.gz -C linux .
-          Compress-Archive -Path src\*, linux\*, LICENSE, README.md -DestinationPath TimeHover-Source.zip -Force
+          Compress-Archive -Path src\*, linux\*, LICENSE, README.md, CHANGELOG.md -DestinationPath TimeHover-Source.zip -Force
           $hWin = (Get-FileHash TimeHover.exe -Algorithm SHA256).Hash
           $hLin = (Get-FileHash TimeHover-Linux.tar.gz -Algorithm SHA256).Hash
           "$hWin  TimeHover.exe`n$hLin  TimeHover-Linux.tar.gz" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
