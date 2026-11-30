@@ -147,20 +147,6 @@ TimeHover/
 
 ### سازنده و مجوز انتشار (BSAL-1.0)
 
-<table>
-  <tr>
-    <td align="center" width="110">
-      <img src="src/creator.jpg" alt="حامد صالحی" width="84" />
-    </td>
-    <td align="right">
-      <strong>حامد صالحی (Hamed Salehi)</strong> — <em>Creator &amp; Security Researcher</em><br />
-      طراح و توسعه‌دهنده TimeHover.<br /><br />
-      <a href="https://t.me/Ham3d_Note"><img src="https://img.shields.io/badge/Telegram-@Ham3d__Note-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
-      &nbsp;
-      <a href="https://github.com/Ham3d-s"><img src="https://img.shields.io/badge/GitHub-Ham3d--s-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
-    </td>
-  </tr>
-</table>
 
 </div>
 
