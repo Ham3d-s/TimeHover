@@ -16,6 +16,8 @@
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-BSAL--1.0-F59E0B?style=for-the-badge" alt="License BSAL-1.0" />
   </a>
+    <img src="https://gitdiagram.com/diagram-badge.svg" alt="https://gitdiagram.com/ham3d-s/timehover" />
+    </a>
 </p>
 
 <p dir="rtl">
@@ -162,6 +164,8 @@ TimeHover/
 > [!TIP]
 > Try the live interactive widget simulator, theme switcher, and Auto-Hibernate demo on the **[Official TimeHover Landing Page](https://ham3d-s.github.io/TimeHover/)**.
 
+
+
 ### Technical Feature Matrix
 
 | Module | Implementation & Capabilities |
@@ -174,6 +178,8 @@ TimeHover/
 | **Smart Pre-Outage Auto-Hibernate** | Triggers a cancellable countdown modal (default 5 min prior, 90s grace) before scheduled blackouts and safely hibernates Windows via `powrprof.dll` (`SetSuspendState`) to protect open apps and hardware, with an optional laptop healthy-battery (>40%) guard |
 | **20-Day Holiday & Bridge-Leave Planner** | Scans upcoming official Iranian Solar & Lunar holidays to highlight consecutive off-days and 1–2 day bridge-leave trip opportunities; stays completely hidden when nothing notable is upcoming |
 | **Live Theming & Per-Module `v2rayN` Routing** | 6 live themes (5 dark glass palettes + Frosted Light), real-time font/scale/opacity/radius controls, honest per-service refresh telemetry (`✓` / `!` with hover report), and per-module routing (**System Proxy / `v2rayN` local mixed proxy / Direct**) with automatic failover |
+
+[![Architecture diagram of ham3d-s/timehover](https://gitdiagram.com/ham3d-s/timehover/diagram.png)](https://gitdiagram.com/ham3d-s/timehover?utm_source=readme&utm_medium=picture)
 
 ### Quick Start
 
