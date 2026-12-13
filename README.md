@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/badge/Live-Landing%20Page-0EA5E9?style=for-the-badge" alt="Landing Page" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Win10%20%7C%20Win11%20%7C%20Linux-6366F1?style=for-the-badge" alt="Platform" />
-  <img src="https://img.shields.io/badge/Size-~110%20KB%20Portable-1E293B?style=for-the-badge" alt="Portable Size" />
+  <img src="https://img.shields.io/badge/Size-~700%20KB%20Portable-1E293B?style=for-the-badge" alt="Portable Size" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-BSAL--1.0-F59E0B?style=for-the-badge" alt="License BSAL-1.0" />
   </a>
