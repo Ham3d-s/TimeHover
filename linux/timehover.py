@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TimeHover Linux Edition (v1.0.0) - by Hamed Salehi (BSAL-1.0)
+TimeHover Linux Edition (v2.0.0) - by Hamed Salehi (BSAL-1.0)
 Full-featured Fluent Glass desktop assistant for Linux (Ubuntu/Fedora/Arch/KDE/GNOME)
 with feature parity to Windows: Tri-Calendar (time.ir), Monthly Grid, 20-Day Holiday Planner,
 3-Source Weather + 5-Source Iranian/Global AQI (25 cities), 5-Exchange USDT Average,
@@ -23,7 +23,20 @@ import urllib.request
 import tkinter as tk
 from tkinter import ttk
 
-APP_VERSION = "v1.0.0"
+_FALLBACK_VERSION = "v2.0.0"
+def _load_app_version():
+    try:
+        vf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "VERSION")
+        if os.path.exists(vf):
+            with open(vf, "r", encoding="utf-8") as f:
+                v = f.read().strip()
+            if v:
+                return "v" + v.lstrip("v")
+    except Exception:
+        pass
+    return _FALLBACK_VERSION
+
+APP_VERSION = _load_app_version()
 PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 ASCII_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 SHAMSI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
@@ -64,6 +77,7 @@ THEMES = {
     "sapphire": {"name": "آبی اقیانوسی", "bg": "#0F172A", "card": "#172540", "border": "#243B61", "accent": "#38BDF8", "fg": "#F8FAFC", "muted": "#94A3B8"},
     "violet": {"name": "بنفش کیهانی", "bg": "#171326", "card": "#231D38", "border": "#362C54", "accent": "#A78BFA", "fg": "#F8FAFC", "muted": "#A1A1AA"},
     "amber": {"name": "طلایی گرم", "bg": "#1C1712", "card": "#29221A", "border": "#423629", "accent": "#FBBF24", "fg": "#FEFCE8", "muted": "#A8A29E"},
+    "sunset": {"name": "غروب خورشیدی", "bg": "#23151B", "card": "#311C23", "border": "#522A32", "accent": "#FB923C", "fg": "#FFF7ED", "muted": "#C29B89"},
     "rose": {"name": "رز شبانه", "bg": "#1D1219", "card": "#2B1B25", "border": "#442A3A", "accent": "#FB7185", "fg": "#FFF1F2", "muted": "#A1A1AA"},
     "light": {"name": "روشن شیشه‌ای", "bg": "#F1F5F9", "card": "#FFFFFF", "border": "#CBD5E1", "accent": "#059669", "fg": "#0F172A", "muted": "#475569"},
 }
@@ -217,6 +231,34 @@ def default_settings():
         "holiday_lookahead_days": 20,
         "thursday_is_weekend": False,
         "max_bridge_leave_days": 1,
+        "clipboard_lens_enabled": True,
+        "clipboard_lens_currency": True,
+        "clipboard_lens_dates": True,
+        "show_connection_pulse": True,
+        "pulse_interval_seconds": 60,
+        "show_solar_rhythm": True,
+        "solar_adaptive_theme": False,
+        "solar_schedule_mode": "Solar",
+        "solar_day_theme": "light",
+        "solar_golden_enabled": True,
+        "solar_golden_theme": "sunset",
+        "solar_golden_minutes": 45,
+        "solar_night_theme": "emerald",
+        "solar_custom_day_hour": 7,
+        "solar_custom_night_hour": 19,
+        "solar_custom_opacity": False,
+        "solar_day_opacity": 0.95,
+        "solar_golden_opacity": 0.93,
+        "solar_night_opacity": 0.90,
+        "tray_telemetry_enabled": True,
+        "tray_telemetry_metric": "AQI",
+        "keyboard_rescue_enabled": True,
+        "keyboard_rescue_autowatch": True,
+        "keyboard_rescue_direction": "Auto",
+        "keyboard_rescue_layout": "Standard",
+        "market_enabled_assets": "USDT,BTC,GRAM",
+        "market_default_asset": "USDT",
+        "market_display_unit": "Both",
         "proxy_enabled": True,
         "proxy_host": "127.0.0.1",
         "proxy_port": 10808,
@@ -655,6 +697,537 @@ def get_active_monitor_geometry(root):
     return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
 
 
+
+# ---------------- v2.0.0 Engines: Clipboard Lens, Connection Pulse, Solar Rhythm ----------------
+PERSIAN_MONTH_MAP = {m: i + 1 for i, m in enumerate(SHAMSI_MONTHS)}
+ENGLISH_MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10, "october": 10,
+    "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+TZ_OFFSET_MINUTES = {
+    "UTC": 0, "GMT": 0, "Z": 0, "EST": -300, "EDT": -240, "ET": -300,
+    "CST": -360, "CDT": -300, "CT": -360, "MST": -420, "MDT": -360, "MT": -420,
+    "PST": -480, "PDT": -420, "PT": -480, "BST": 60, "CET": 60, "CEST": 120,
+    "EET": 120, "EEST": 180, "TRT": 180, "MSK": 180, "IRST": 210, "IRDT": 210,
+    "GST": 240, "IST": 330, "PKT": 300, "SGT": 480, "HKT": 480, "JST": 540,
+    "KST": 540, "AEST": 600, "AEDT": 660, "NZST": 720,
+}
+USD_CROSS_RATES = {
+    "USD": 1.0, "USDT": 1.0, "EUR": 1.08, "GBP": 1.27, "AED": 0.2723,
+    "TRY": 0.0290, "CAD": 0.725, "AUD": 0.655, "CHF": 1.13, "JPY": 0.0065,
+    "CNY": 0.138, "SAR": 0.2666, "QAR": 0.2747,
+}
+CURRENCY_FA_NAMES = {
+    "USD": "دلار", "USDT": "تتر", "EUR": "یورو", "GBP": "پوند", "AED": "درهم",
+    "TRY": "لیر", "CAD": "دلار کانادا", "AUD": "دلار استرالیا", "CHF": "فرانک",
+    "JPY": "ین", "CNY": "یوان", "SAR": "ریال سعودی", "QAR": "ریال قطر",
+}
+
+
+def jalali_to_gregorian(jy, jm, jd):
+    jy += 1595
+    days = -355668 + (365 * jy) + ((jy // 33) * 8) + (((jy % 33) + 3) // 4) + jd
+    if jm < 7:
+        days += (jm - 1) * 31
+    else:
+        days += ((jm - 7) * 30) + 186
+    gy = 400 * (days // 146097)
+    days %= 146097
+    if days > 36524:
+        days -= 1
+        gy += 100 * (days // 36524)
+        days %= 36524
+        if days >= 365:
+            days += 1
+    gy += 4 * (days // 1461)
+    days %= 1461
+    if days > 365:
+        gy += (days - 1) // 365
+        days = (days - 1) % 365
+    gd = days + 1
+    sal_a = [0, 31, 29 if ((gy % 4 == 0 and gy % 100 != 0) or (gy % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    gm = 0
+    while gm < 13 and gd > sal_a[gm]:
+        gd -= sal_a[gm]
+        gm += 1
+    return datetime.date(gy, gm, gd)
+
+
+def _resolve_tz_offset(tok):
+    if not tok:
+        return None
+    t = tok.strip().upper()
+    if t in TZ_OFFSET_MINUTES:
+        return TZ_OFFSET_MINUTES[t]
+    m = re.match(r"^([+-])(\d{2}):?(\d{2})$", t)
+    if m:
+        sign = -1 if m.group(1) == "-" else 1
+        h, mn = int(m.group(2)), int(m.group(3))
+        if h <= 14 and mn < 60:
+            return sign * (h * 60 + mn)
+    return None
+
+
+def _canon_currency(tok):
+    s = (tok or "").strip().upper()
+    mapping = {
+        "$": "USD", "USD": "USD", "دلار": "USD",
+        "USDT": "USDT", "تتر": "USDT",
+        "€": "EUR", "EUR": "EUR", "یورو": "EUR",
+        "£": "GBP", "GBP": "GBP", "پوند": "GBP",
+        "AED": "AED", "درهم": "AED",
+        "₺": "TRY", "TRY": "TRY", "TL": "TRY", "لیر": "TRY",
+        "¥": "JPY", "JPY": "JPY", "CAD": "CAD", "AUD": "AUD",
+        "CHF": "CHF", "CNY": "CNY", "SAR": "SAR", "QAR": "QAR",
+        "IRT": "IRT", "تومان": "IRT", "تومن": "IRT",
+        "IRR": "IRR", "ریال": "IRR",
+    }
+    return mapping.get(s, "")
+
+
+def _rel_days(target_date, today_date):
+    diff = (target_date - today_date).days
+    if diff == 0:
+        return "امروز"
+    if diff == 1:
+        return "فردا"
+    if diff == -1:
+        return "دیروز"
+    return f"{to_fa(diff)} روز دیگر" if diff > 1 else f"{to_fa(abs(diff))} روز پیش"
+
+
+def analyze_clipboard_text(raw, iran_now, live_usdt_toman, enable_currency=True, enable_dates=True):
+    if not raw or not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    if len(cleaned) < 2 or len(cleaned) > 120 or "\n" in cleaned or "\r" in cleaned:
+        return None
+    norm = to_ascii_digits(cleaned).replace("،", ",").replace("٬", ",").replace("٫", ".")
+
+    # 1. Unix timestamp (10 or 13 digits)
+    if enable_dates and re.match(r"^\d{10}(\d{3})?$", norm):
+        val = int(norm)
+        is_ms = len(norm) == 13
+        sec = val / 1000.0 if is_ms else float(val)
+        if 946684800 <= sec <= 4102444800:
+            utc_dt = datetime.datetime.utcfromtimestamp(sec)
+            iran_dt = utc_dt + datetime.timedelta(minutes=210)
+            jy, jm, jd = gregorian_to_jalali(iran_dt.year, iran_dt.month, iran_dt.day)
+            wd = WEEKDAYS_FA[iran_dt.weekday()]
+            return {
+                "glyph": "⏱", "badge": "Unix (ms)" if is_ms else "Unix", "accent": "#38BDF8", "raw": cleaned,
+                "primary": f"{wd} {to_fa(jd)} {SHAMSI_MONTHS[jm - 1]} {to_fa(jy)} • {to_fa(iran_dt.strftime('%H:%M:%S'))}",
+                "secondary": f"میلادی: {utc_dt.strftime('%Y-%m-%d %H:%M')} UTC • {_rel_days(iran_dt.date(), iran_now.date())}",
+                "copy": f"{jy:04d}/{jm:02d}/{jd:02d} {iran_dt.strftime('%H:%M:%S')}",
+            }
+
+    # 2. ISO 8601 / DateTime with TZ / Time+TZ
+    if enable_dates:
+        m_iso = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2}|[A-Za-z]{2,5})?$", norm, re.I)
+        if m_iso:
+            y, mo, d, hh, mm = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)), int(m_iso.group(4)), int(m_iso.group(5))
+            if 1900 <= y <= 2150 and 1 <= mo <= 12 and 1 <= d <= 31 and 0 <= hh <= 23 and 0 <= mm <= 59:
+                try:
+                    tz_tok = (m_iso.group(7) or "UTC").upper()
+                    off = _resolve_tz_offset(tz_tok)
+                    if off is None:
+                        off = 0
+                    iran_dt = datetime.datetime(y, mo, d, hh, mm) + datetime.timedelta(minutes=210 - off)
+                    jy, jm, jd = gregorian_to_jalali(iran_dt.year, iran_dt.month, iran_dt.day)
+                    wd = WEEKDAYS_FA[iran_dt.weekday()]
+                    return {
+                        "glyph": "🌐", "badge": f"تاریخ و زمان ({tz_tok})", "accent": "#A78BFA", "raw": cleaned,
+                        "primary": f"{wd} {to_fa(jd)} {SHAMSI_MONTHS[jm - 1]} {to_fa(jy)} • {to_fa(iran_dt.strftime('%H:%M'))} ایران",
+                        "secondary": f"{to_fa(f'{jy:04d}/{jm:02d}/{jd:02d}')} • {_rel_days(iran_dt.date(), iran_now.date())}",
+                        "copy": f"{jy:04d}/{jm:02d}/{jd:02d} {iran_dt.strftime('%H:%M')}",
+                    }
+                except ValueError:
+                    pass
+
+        m_tz = re.match(r"^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(UTC|GMT|EST|EDT|ET|CST|CDT|CT|MST|MDT|MT|PST|PDT|PT|BST|CET|CEST|EET|EEST|TRT|MSK|GST|IST|PKT|SGT|HKT|JST|KST|AEST|AEDT|NZST|[+-]\d{2}:?\d{2})$", norm, re.I)
+        if m_tz:
+            hh = int(m_tz.group(1))
+            mm = int(m_tz.group(2) or 0)
+            ap = (m_tz.group(3) or "").lower()
+            if ap == "pm" and 1 <= hh <= 11:
+                hh += 12
+            elif ap == "am" and hh == 12:
+                hh = 0
+            tz_tok = m_tz.group(4).upper()
+            off = _resolve_tz_offset(tz_tok)
+            if off is not None and 0 <= hh <= 23 and 0 <= mm <= 59:
+                utc_today = (iran_now - datetime.timedelta(minutes=210)).date()
+                iran_dt = datetime.datetime(utc_today.year, utc_today.month, utc_today.day, hh, mm) + datetime.timedelta(minutes=210 - off)
+                day_note = "امروز" if iran_dt.date() == iran_now.date() else ("فردا" if iran_dt.date() > iran_now.date() else "دیروز")
+                return {
+                    "glyph": "🌐", "badge": f"تبدیل ساعت ({tz_tok})", "accent": "#A78BFA", "raw": cleaned,
+                    "primary": f"ساعت {to_fa(iran_dt.strftime('%H:%M'))} به وقت ایران ({day_note})",
+                    "secondary": f"تبدیل از {cleaned}",
+                    "copy": f"{iran_dt.strftime('%H:%M')} IRST",
+                }
+
+    # 3. Currencies & Crypto
+    if enable_currency:
+        m_pre = re.match(r"^(\$|€|£|₺|¥|USD|USDT|EUR|GBP|AED|TRY|TL|CAD|AUD|CHF|JPY|CNY|SAR|QAR|IRT|IRR)\s*([0-9]{1,3}(?:[,\s][0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)\s*(k|m|میلیون|هزار)?(?:\s*/\s*(?:mo|month|yr|year|ماه|سال))?$", norm, re.I)
+        m_suf = re.match(r"^([0-9]{1,3}(?:[,\s][0-9]{3})*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)\s*(k|m|میلیون|هزار)?\s*(\$|€|£|₺|¥|USD|USDT|EUR|GBP|AED|TRY|TL|CAD|AUD|CHF|JPY|CNY|SAR|QAR|IRT|IRR|دلار|تتر|یورو|پوند|درهم|لیر|تومان|تومن|ریال)(?:\s*/\s*(?:mo|month|yr|year|ماه|سال))?$", norm, re.I)
+        code, amt, mult = "", 0.0, ""
+        if m_pre:
+            code = _canon_currency(m_pre.group(1))
+            amt = float(m_pre.group(2).replace(",", "").replace(" ", ""))
+            mult = (m_pre.group(3) or "").lower()
+        elif m_suf:
+            amt = float(m_suf.group(1).replace(",", "").replace(" ", ""))
+            mult = (m_suf.group(2) or "").lower()
+            code = _canon_currency(m_suf.group(3))
+        if code and amt > 0:
+            if mult in ("k", "هزار"):
+                amt *= 1000.0
+            elif mult in ("m", "میلیون"):
+                amt *= 1000000.0
+            if live_usdt_toman > 1000:
+                if code in ("IRT", "IRR"):
+                    toman = amt / 10.0 if code == "IRR" else amt
+                    usd = toman / float(live_usdt_toman)
+                    usd_s = f"{usd:,.2f}"
+                    return {
+                        "glyph": "💱", "badge": "تبدیل به دلار", "accent": "#10B981", "raw": cleaned,
+                        "primary": f"≈ {to_fa(usd_s)} دلار / تتر",
+                        "secondary": f"با تتر {to_fa(f'{int(live_usdt_toman):,}'.replace(',', '٬'))} تومان",
+                        "copy": f"${usd_s}",
+                    }
+                rate = USD_CROSS_RATES.get(code, 1.0)
+                toman_val = int(round(amt * rate * live_usdt_toman))
+                toman_s = to_fa(f"{toman_val:,}".replace(",", "٬"))
+                amt_s = to_fa(f"{int(round(amt)):,}" if abs(amt - round(amt)) < 0.001 else f"{amt:,.2f}")
+                cname = CURRENCY_FA_NAMES.get(code, code)
+                return {
+                    "glyph": "💱", "badge": f"تبدیل {cname}", "accent": "#10B981", "raw": cleaned,
+                    "primary": f"{amt_s} {cname} ≈ {toman_s} تومان",
+                    "secondary": f"نرخ مبنا: تتر {to_fa(f'{int(live_usdt_toman):,}'.replace(',', '٬'))} تومان",
+                    "copy": f"{toman_val:,} تومان",
+                }
+
+    # 4. Dates (Jalali & Gregorian)
+    if enable_dates:
+        m_fa = re.match(r"^(\d{1,2})\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)(?:\s+(\d{4}))?$", norm)
+        if m_fa:
+            jd, jm = int(m_fa.group(1)), PERSIAN_MONTH_MAP[m_fa.group(2)]
+            jy = int(m_fa.group(3)) if m_fa.group(3) else gregorian_to_jalali(iran_now.year, iran_now.month, iran_now.day)[0]
+            try:
+                g = jalali_to_gregorian(jy, jm, jd)
+                return {
+                    "glyph": "📅", "badge": "شمسی ← میلادی", "accent": "#38BDF8", "raw": cleaned,
+                    "primary": f"{g.strftime('%d %B %Y')} ({g.strftime('%Y-%m-%d')})",
+                    "secondary": f"{WEEKDAYS_FA[g.weekday()]} • {_rel_days(g, iran_now.date())}",
+                    "copy": g.strftime("%Y-%m-%d"),
+                }
+            except ValueError:
+                pass
+
+        m_ymd = re.match(r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$", norm)
+        if m_ymd:
+            y, m, d = int(m_ymd.group(1)), int(m_ymd.group(2)), int(m_ymd.group(3))
+            if 1300 <= y <= 1500 and 1 <= m <= 12 and 1 <= d <= 31:
+                try:
+                    g = jalali_to_gregorian(y, m, d)
+                    return {
+                        "glyph": "📅", "badge": "شمسی ← میلادی", "accent": "#38BDF8", "raw": cleaned,
+                        "primary": f"{g.strftime('%d %B %Y')} ({g.strftime('%Y-%m-%d')})",
+                        "secondary": f"{WEEKDAYS_FA[g.weekday()]} • {_rel_days(g, iran_now.date())}",
+                        "copy": g.strftime("%Y-%m-%d"),
+                    }
+                except ValueError:
+                    pass
+            elif 1900 <= y <= 2150 and 1 <= m <= 12 and 1 <= d <= 31:
+                try:
+                    g = datetime.date(y, m, d)
+                    jy, jm, jd = gregorian_to_jalali(y, m, d)
+                    return {
+                        "glyph": "📅", "badge": "میلادی ← شمسی", "accent": "#38BDF8", "raw": cleaned,
+                        "primary": f"{WEEKDAYS_FA[g.weekday()]} {to_fa(jd)} {SHAMSI_MONTHS[jm - 1]} {to_fa(jy)}",
+                        "secondary": f"{to_fa(f'{jy:04d}/{jm:02d}/{jd:02d}')} • {_rel_days(g, iran_now.date())}",
+                        "copy": f"{jy:04d}/{jm:02d}/{jd:02d}",
+                    }
+                except ValueError:
+                    pass
+
+        m_en1 = re.match(r"^([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?$", norm, re.I)
+        m_en2 = re.match(r"^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})(?:,?\s+(\d{4}))?$", norm, re.I)
+        if m_en1 or m_en2:
+            if m_en1:
+                mo = ENGLISH_MONTH_MAP.get(m_en1.group(1).lower(), 0)
+                day, year = int(m_en1.group(2)), int(m_en1.group(3) or iran_now.year)
+            else:
+                mo = ENGLISH_MONTH_MAP.get(m_en2.group(2).lower(), 0)
+                day, year = int(m_en2.group(1)), int(m_en2.group(3) or iran_now.year)
+            if 1 <= mo <= 12 and 1 <= day <= 31:
+                try:
+                    g = datetime.date(year, mo, day)
+                    jy, jm, jd = gregorian_to_jalali(year, mo, day)
+                    return {
+                        "glyph": "📅", "badge": "میلادی ← شمسی", "accent": "#38BDF8", "raw": cleaned,
+                        "primary": f"{WEEKDAYS_FA[g.weekday()]} {to_fa(jd)} {SHAMSI_MONTHS[jm - 1]} {to_fa(jy)}",
+                        "secondary": f"{to_fa(f'{jy:04d}/{jm:02d}/{jd:02d}')} • {_rel_days(g, iran_now.date())}",
+                        "copy": f"{jy:04d}/{jm:02d}/{jd:02d}",
+                    }
+                except ValueError:
+                    pass
+    return None
+
+
+def compute_solar_rhythm(now_dt, configured_city="AUTO", golden_minutes=45):
+    """Pure offline NOAA astronomical sunrise/sunset/Golden Hour calculation (strictly secular)."""
+    coord = IRAN_CITIES[0]
+    if configured_city and configured_city != "AUTO":
+        for c in IRAN_CITIES:
+            if c[0] == configured_city or c[1].lower() == configured_city.lower():
+                coord = c
+                break
+    city_fa, _, lat, lon = coord
+    g_mins = max(15, min(90, int(golden_minutes)))
+    doy = now_dt.timetuple().tm_yday
+    gamma = 2.0 * math.pi / 365.0 * (doy - 1)
+    eq_time = 229.18 * (0.000075 + 0.001868 * math.cos(gamma) - 0.032077 * math.sin(gamma)
+                        - 0.014615 * math.cos(2 * gamma) - 0.040849 * math.sin(2 * gamma))
+    decl = (0.006918 - 0.399912 * math.cos(gamma) + 0.070257 * math.sin(gamma)
+            - 0.006758 * math.cos(2 * gamma) + 0.000907 * math.sin(2 * gamma)
+            - 0.002697 * math.cos(3 * gamma) + 0.00148 * math.sin(3 * gamma))
+    lat_rad = math.radians(lat)
+    cos_ha = (math.cos(math.radians(90.833)) / (math.cos(lat_rad) * math.cos(decl))) - math.tan(lat_rad) * math.tan(decl)
+    cos_ha = max(-1.0, min(1.0, cos_ha))
+    ha_deg = math.degrees(math.acos(cos_ha))
+    noon_min = 720.0 - 4.0 * lon - eq_time + 3.5 * 60.0
+    sr_min = noon_min - 4.0 * ha_deg
+    ss_min = noon_min + 4.0 * ha_deg
+
+    day_start = datetime.datetime(now_dt.year, now_dt.month, now_dt.day)
+    sunrise = day_start + datetime.timedelta(minutes=sr_min)
+    sunset = day_start + datetime.timedelta(minutes=ss_min)
+    golden_start = sunset - datetime.timedelta(minutes=g_mins)
+    dl_mins = int((sunset - sunrise).total_seconds() // 60)
+
+    def fmt_dur(sec):
+        m = max(1, int(sec // 60))
+        h, rem = divmod(m, 60)
+        if h <= 0:
+            return f"{to_fa(rem)} دقیقه"
+        return f"{to_fa(h)} ساعت" if rem == 0 else f"{to_fa(h)} ساعت و {to_fa(rem)} دقیقه"
+
+    if sunrise <= now_dt < golden_start:
+        phase, plbl = "Day", "نور روز"
+        prog = max(0.0, min(1.0, (now_dt - sunrise).total_seconds() / max(1.0, (sunset - sunrise).total_seconds())))
+        cd = fmt_dur((sunset - now_dt).total_seconds()) + " تا غروب"
+    elif golden_start <= now_dt <= sunset:
+        phase, plbl = "GoldenHour", "ساعت طلایی"
+        prog = max(0.0, min(1.0, (now_dt - sunrise).total_seconds() / max(1.0, (sunset - sunrise).total_seconds())))
+        cd = fmt_dur((sunset - now_dt).total_seconds()) + " تا غروب"
+    else:
+        phase, plbl = "Night", "شب"
+        prog = 0.0 if now_dt < sunrise else 1.0
+        nxt = sunrise if now_dt < sunrise else sunrise + datetime.timedelta(days=1)
+        cd = fmt_dur((nxt - now_dt).total_seconds()) + " تا طلوع"
+
+    return {
+        "city": city_fa, "sunrise": sunrise, "sunset": sunset, "golden_start": golden_start,
+        "daylight_hm": (dl_mins // 60, dl_mins % 60), "progress": prog,
+        "phase": phase, "phase_fa": plbl, "countdown": cd,
+    }
+
+
+def resolve_adaptive_theme(settings, now_dt, solar):
+    tid = settings.get("theme_id", "emerald")
+    op = float(settings.get("opacity", 0.94))
+    if not settings.get("solar_adaptive_theme", False):
+        return tid, op
+    mode = settings.get("solar_schedule_mode", "Solar")
+    if mode == "Custom":
+        now_m = now_dt.hour * 60 + now_dt.minute
+        d_m = int(settings.get("solar_custom_day_hour", 7)) * 60
+        n_m = int(settings.get("solar_custom_night_hour", 19)) * 60
+        g_m = int(settings.get("solar_golden_minutes", 45))
+        if d_m <= now_m < n_m:
+            phase = "GoldenHour" if (settings.get("solar_golden_enabled", True) and now_m >= n_m - g_m) else "Day"
+        else:
+            phase = "Night"
+    else:
+        phase = solar["phase"]
+        if phase == "GoldenHour" and not settings.get("solar_golden_enabled", True):
+            phase = "Day"
+    use_op = bool(settings.get("solar_custom_opacity", False))
+    if phase == "Day":
+        return settings.get("solar_day_theme", "light"), float(settings.get("solar_day_opacity", 0.95)) if use_op else op
+    if phase == "GoldenHour":
+        return settings.get("solar_golden_theme", "sunset"), float(settings.get("solar_golden_opacity", 0.93)) if use_op else op
+    return settings.get("solar_night_theme", "emerald"), float(settings.get("solar_night_opacity", 0.90)) if use_op else op
+
+
+def probe_connection_pulse(settings):
+    def _probe(url, mode):
+        t0 = time.monotonic()
+        st, body, _ = http_request(url, mode, settings, timeout=4)
+        ms = int((time.monotonic() - t0) * 1000)
+        return (200 <= st < 500), ms, body
+
+    ir_ok, ir_ms, _ = _probe("https://www.time.ir/", "Direct")
+    tun_mode = "Proxy" if settings.get("proxy_enabled", True) else "System"
+    tun_ok, tun_ms, body = _probe("https://1.1.1.1/cdn-cgi/trace", tun_mode)
+    loc = ""
+    if tun_ok and body:
+        m = re.search(r"loc=([A-Z]{2})", body)
+        if m:
+            loc = m.group(1)
+    if ir_ok and tun_ok:
+        health, color, lbl = "both", "#10B981", "اینترنت و تونل سالم"
+    elif ir_ok and not tun_ok:
+        health, color, lbl = "ir_only", "#F59E0B", "فقط داخلی — تونل قطع"
+    elif not ir_ok and tun_ok:
+        health, color, lbl = "tun_only", "#38BDF8", "فقط تونل متصل"
+    else:
+        health, color, lbl = "offline", "#EF4444", "اینترنت قطع"
+    return {"health": health, "color": color, "label": lbl, "ir_ok": ir_ok, "ir_ms": ir_ms, "tun_ok": tun_ok, "tun_ms": tun_ms, "loc": loc}
+
+
+
+# ---------------- v2.0.0 Engines: Keyboard Rescue, Multi-Asset Market (USDT/BTC/GRAM/TON/ETH/SOL), Smart BargheMan ----------------
+EN_TO_FA_STD = {
+    'q': 'ض', 'w': 'ص', 'e': 'ث', 'r': 'ق', 't': 'ف', 'y': 'غ', 'u': 'ع', 'i': 'ه', 'o': 'خ', 'p': 'ح', '[': 'ج', ']': 'چ',
+    'a': 'ش', 's': 'س', 'd': 'ی', 'f': 'ب', 'g': 'ل', 'h': 'ا', 'j': 'ت', 'k': 'ن', 'l': 'م', ';': 'ک', "'": 'گ', '\\': 'پ',
+    'z': 'ظ', 'x': 'ط', 'c': 'ز', 'v': 'ر', 'b': 'ذ', 'n': 'د', 'm': 'پ', ',': 'و', '`': 'پ',
+    'H': 'آ', 'C': 'ژ', 'M': 'ئ', 'T': '،', '?': '؟', 'K': '«', 'L': '»',
+}
+EN_TO_FA_LEG = dict(EN_TO_FA_STD, m='ئ')
+FA_TO_EN = {
+    'ض': 'q', 'ص': 'w', 'ث': 'e', 'ق': 'r', 'ف': 't', 'غ': 'y', 'ع': 'u', 'ه': 'i', 'خ': 'o', 'ح': 'p', 'ج': '[', 'چ': ']',
+    'ش': 'a', 'س': 's', 'ی': 'd', 'ي': 'd', 'ب': 'f', 'ل': 'g', 'ا': 'h', 'آ': 'H', 'ت': 'j', 'ن': 'k', 'م': 'l', 'ک': ';', 'ك': ';', 'گ': "'",
+    'ظ': 'z', 'ط': 'x', 'ز': 'c', 'ژ': 'C', 'ر': 'v', 'ذ': 'b', 'د': 'n', 'پ': 'm', 'ئ': 'm', 'و': ',', '؟': '?', '،': 'T',
+}
+COMMON_FA = {"سلام", "خوبی", "چطوری", "ممنون", "مرسی", "باشه", "بله", "خیر", "چرا", "کجا", "الان", "امروز", "فردا", "ساعت", "برنامه", "ویندوز", "تهران", "ایران", "عالی", "لطفا"}
+COMMON_EN = {"hello", "hi", "thanks", "please", "sorry", "yes", "no", "ok", "good", "great", "what", "when", "where", "why", "how", "this", "that", "with", "test", "code", "world"}
+
+MARKET_META = {
+    "USDT": ("تتر", "₮", "#10B981"),
+    "BTC": ("بیت‌کوین", "₿", "#F59E0B"),
+    "GRAM": ("گرام (تلگرام)", "◈", "#38BDF8"),
+    "TON": ("تون‌کوین", "💎", "#0EA5E9"),
+    "ETH": ("اتریوم", "Ξ", "#A78BFA"),
+    "SOL": ("سولانا", "◎", "#14F195"),
+}
+
+
+def extract_smart_bargheman_token(raw_input):
+    if not raw_input:
+        return ""
+    s = str(raw_input).strip()
+    m = re.search(r"eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}", s)
+    if m:
+        return m.group(0).strip()
+    s = re.sub(r"(?i)^authorization\s*:\s*", "", s).strip()
+    s = re.sub(r"(?i)^bearer\s+", "", s).strip()
+    return s.strip('"' + "' ;,\r\n\t")
+
+
+def analyze_keyboard_rescue(raw, direction="Auto", legacy=False, force=False):
+    if not raw or not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if len(text) < 2 or len(text) > 800:
+        return None
+    if not force:
+        if re.match(r"^(https?://|www\.)", text, re.I) or ("@" in text and "." in text) or re.match(r"^[0-9\s.,:\-/+$€£¥%]+$", text):
+            return None
+        if "_" in text and " " not in text:
+            return None
+
+    lat = sum(1 for c in text if ("a" <= c <= "z") or ("A" <= c <= "Z"))
+    per = sum(1 for c in text if "\u0600" <= c <= "\u06FF")
+    if lat == 0 and per == 0:
+        return None
+
+    if lat >= per and direction != "FaToEn":
+        mp = EN_TO_FA_LEG if legacy else EN_TO_FA_STD
+        conv = "".join(mp.get(c, mp.get(c.lower(), c)) for c in text)
+        words = [w.strip(",.!?").lower() for w in text.split() if w.strip()]
+        fa_words = [w.strip("،.!?؟") for w in conv.split() if w.strip()]
+        known_en = sum(1 for w in words if w in COMMON_EN)
+        known_fa = sum(1 for w in fa_words if w in COMMON_FA)
+        vowelless = sum(1 for w in words if len(w) >= 3 and not re.search(r"[aeiouy]", w))
+        weird = sum(1 for w in text.split() if re.search(r"[a-zA-Z][;,\[\]'\\][a-zA-Z]", w))
+        if known_en > 0 and known_fa == 0 and weird == 0 and not force:
+            return None
+        score = (0.65 if known_fa > 0 else 0.0) + (0.55 if weird > 0 else 0.0) + (0.45 * vowelless / max(1, len(words)))
+        if force or score >= 0.62:
+            return {"glyph": "⌨", "badge": "اصلاح کیبورد (انگلیسی ← فارسی)", "accent": "#22D3EE", "raw": text, "primary": conv, "secondary": "متن اشتباه کیبورد شناسایی شد", "copy": conv}
+
+    if per > lat and direction != "EnToFa":
+        conv = "".join(FA_TO_EN.get(c, c) for c in text)
+        en_words = [w.strip(",.!?").lower() for w in conv.split() if w.strip()]
+        known_en = sum(1 for w in en_words if w in COMMON_EN)
+        vowel_en = sum(1 for w in en_words if len(w) >= 2 and re.search(r"[aeiouy]", w) and re.match(r"^[a-z]+$", w))
+        rare_fa = any(ch in text for ch in ("ث", "ض", "ص", "ظ"))
+        score = (0.72 if known_en > 0 else 0.0) + (0.45 if (vowel_en == len(en_words) and rare_fa) else 0.0)
+        if force or score >= 0.62:
+            return {"glyph": "⌨", "badge": "اصلاح کیبورد (فارسی ← انگلیسی)", "accent": "#22D3EE", "raw": text, "primary": conv, "secondary": "متن اشتباه کیبورد شناسایی شد", "copy": conv}
+    return None
+
+
+def fetch_market_bundle(settings):
+    avg_usdt, cnt_usdt = fetch_usdt_5ex(settings)
+    raw_syms = [x.strip().upper() for x in settings.get("market_enabled_assets", "USDT,BTC,GRAM").split(",") if x.strip()]
+    if not raw_syms:
+        raw_syms = ["USDT", "BTC", "GRAM"]
+    bundle = {"USDT": {"usd": 1.0, "toman": avg_usdt, "count": cnt_usdt, "change": None}}
+    route = settings.get("route_usdt", "System")
+
+    for sym in raw_syms:
+        if sym == "USDT":
+            continue
+        prices, changes = [], []
+        if sym == "GRAM":
+            urls = [
+                ("https://api.coingecko.com/api/v3/simple/price?ids=gram-2&vs_currencies=usd&include_24hr_change=true", r'"usd"\s*:\s*([0-9.eE+-]+)', r'"usd_24h_change"\s*:\s*([+-]?[0-9.]+)'),
+                ("https://api.mexc.com/api/v3/ticker/24hr?symbol=GRAMUSDT", r'"lastPrice"\s*:\s*"([0-9.]+)"', None),
+                ("https://api.gateio.ws/api/v4/spot/tickers?currency_pair=GRAM_USDT", r'"last"\s*:\s*"([0-9.]+)"', r'"change_percentage"\s*:\s*"([+-]?[0-9.]+)"'),
+                ("https://api.ston.fi/v1/assets/EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O", r'"dex_price_usd"\s*:\s*"([0-9.]+)"', None),
+            ]
+        else:
+            cg_map = {"BTC": "bitcoin", "TON": "the-open-network", "ETH": "ethereum", "SOL": "solana"}
+            cg = cg_map.get(sym, "bitcoin")
+            urls = [
+                (f"https://api.binance.com/api/v3/ticker/24hr?symbol={sym}USDT", r'"lastPrice"\s*:\s*"([0-9.]+)"', r'"priceChangePercent"\s*:\s*"([+-]?[0-9.]+)"'),
+                (f"https://api.coingecko.com/api/v3/simple/price?ids={cg}&vs_currencies=usd&include_24hr_change=true", r'"usd"\s*:\s*([0-9.eE+-]+)', r'"usd_24h_change"\s*:\s*([+-]?[0-9.]+)'),
+                (f"https://api.kucoin.com/api/v1/market/stats?symbol={sym}-USDT", r'"last"\s*:\s*"([0-9.]+)"', None),
+                (f"https://www.okx.com/api/v5/market/ticker?instId={sym}-USDT", r'"last"\s*:\s*"([0-9.]+)"', None),
+            ]
+        for u, p_rx, c_rx in urls:
+            st, body, _ = http_request(u, route, settings, timeout=5)
+            if st == 200 and body:
+                m = re.search(p_rx, body)
+                if m:
+                    try:
+                        val = float(m.group(1))
+                        if val > 0:
+                            prices.append(val)
+                    except Exception:
+                        pass
+                if c_rx:
+                    mc = re.search(c_rx, body)
+                    if mc:
+                        try:
+                            changes.append(float(mc.group(1)))
+                        except Exception:
+                            pass
+        if prices:
+            med = statistics.median(prices)
+            kept = [p for p in prices if abs(p - med) / med <= 0.15]
+            usd = sum(kept) / len(kept) if kept else med
+            toman = int(round(usd * avg_usdt)) if avg_usdt > 1000 else 0
+            ch = statistics.median(changes) if changes else None
+            bundle[sym] = {"usd": usd, "toman": toman, "count": len(kept), "change": ch}
+    return bundle
+
+
 class TimeHoverLinux(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -666,6 +1239,10 @@ class TimeHoverLinux(tk.Tk):
         self.cal_y, self.cal_m, _ = gregorian_to_jalali(*datetime.date.today().timetuple()[:3])
         self._drag_x = 0
         self._drag_y = 0
+        self.last_usdt_avg = 0
+        self.last_pulse = None
+        self.last_clip = None
+        self.dismissed_clip_raw = ""
 
         self.outer = tk.Frame(self, highlightthickness=1, padx=14, pady=12)
         self.outer.pack(fill="both", expand=True)
@@ -703,6 +1280,9 @@ class TimeHoverLinux(tk.Tk):
         self.btn_settings.pack(side="left", padx=4)
         self.btn_refresh = tk.Button(top, text="↻", command=self.refresh_async, bd=0, padx=7, pady=2, cursor="hand2")
         self.btn_refresh.pack(side="left")
+        self.lbl_pulse = tk.Label(top, text="● ...", font=("Sans", 8, "bold"), padx=6, pady=2, cursor="hand2")
+        self.lbl_pulse.pack(side="left", padx=(4, 0))
+        self.lbl_pulse.bind("<Button-1>", lambda e: self.refresh_async())
 
         self.lbl_clock = tk.Label(top, text="00:00:00", font=("Sans", 22, "bold"))
         self.lbl_clock.pack(side="right")
@@ -715,12 +1295,38 @@ class TimeHoverLinux(tk.Tk):
         self.lbl_subdates = tk.Label(self.card_date, text="...", font=("Sans", 9), anchor="e")
         self.lbl_subdates.pack(fill="x", pady=(3, 0))
 
+        # Ambient Clipboard Lens Card (auto-hidden when nothing matches)
+        self.card_clip = tk.Frame(self.main_frame, padx=10, pady=7)
+        clip_top = tk.Frame(self.card_clip)
+        clip_top.pack(fill="x")
+        self.btn_clip_dismiss = tk.Button(clip_top, text="×", command=self.dismiss_clip, bd=0, padx=5, cursor="hand2")
+        self.btn_clip_dismiss.pack(side="left")
+        self.btn_clip_copy = tk.Button(clip_top, text="کپی", command=self.copy_clip, bd=0, padx=6, font=("Sans", 8), cursor="hand2")
+        self.btn_clip_copy.pack(side="left", padx=4)
+        self.lbl_clip_badge = tk.Label(clip_top, text="لنز کلیپ‌بورد", font=("Sans", 8, "bold"), anchor="e")
+        self.lbl_clip_badge.pack(side="right")
+        self.lbl_clip_primary = tk.Label(self.card_clip, text="", font=("Sans", 9, "bold"), anchor="e", justify="right", wraplength=330)
+        self.lbl_clip_primary.pack(fill="x", pady=(3, 0))
+        self.lbl_clip_secondary = tk.Label(self.card_clip, text="", font=("Sans", 8), anchor="e")
+        self.lbl_clip_secondary.pack(fill="x")
+
         # Weather + AQI Card
         self.card_weather = tk.Frame(self.main_frame, padx=10, pady=8)
         self.lbl_weather = tk.Label(self.card_weather, text="در حال دریافت آب‌وهوا...", font=("Sans", 10, "bold"), anchor="e")
         self.lbl_weather.pack(side="right", fill="x", expand=True)
         self.lbl_aqi = tk.Label(self.card_weather, text="AQI --", font=("Sans", 9, "bold"), padx=8, pady=3)
         self.lbl_aqi.pack(side="left")
+
+        # Solar Rhythm Card (strictly astronomical/secular)
+        self.card_solar = tk.Frame(self.main_frame, padx=10, pady=7)
+        sol_top = tk.Frame(self.card_solar)
+        sol_top.pack(fill="x")
+        self.lbl_solar_cd = tk.Label(sol_top, text="", font=("Sans", 8, "bold"))
+        self.lbl_solar_cd.pack(side="left")
+        self.lbl_solar_phase = tk.Label(sol_top, text="☀ ریتم خورشیدی", font=("Sans", 9, "bold"))
+        self.lbl_solar_phase.pack(side="right")
+        self.lbl_solar_bar = tk.Label(self.card_solar, text="", font=("Sans", 8), anchor="center")
+        self.lbl_solar_bar.pack(fill="x", pady=(3, 0))
 
         # Holiday Opportunity Card
         self.card_holiday = tk.Frame(self.main_frame, padx=10, pady=7)
@@ -770,6 +1376,10 @@ class TimeHoverLinux(tk.Tk):
         self.var_opacity = tk.DoubleVar(value=float(self.settings.get("opacity", 0.94)))
         tk.Label(t_app, text="شفافیت پنجره:", anchor="e").pack(fill="x", pady=(6, 0))
         tk.Scale(t_app, from_=0.65, to=1.0, resolution=0.02, orient="horizontal", variable=self.var_opacity).pack(fill="x")
+        self.var_show_solar = tk.BooleanVar(value=self.settings.get("show_solar_rhythm", True))
+        self.var_solar_adapt = tk.BooleanVar(value=self.settings.get("solar_adaptive_theme", False))
+        tk.Checkbutton(t_app, text="نمایش نوار ریتم خورشیدی (طلوع و غروب)", variable=self.var_show_solar, anchor="e").pack(fill="x", pady=(4, 0))
+        tk.Checkbutton(t_app, text="تغییر خودکار تم با نور روز (Adaptive Glass)", variable=self.var_solar_adapt, anchor="e").pack(fill="x")
 
         # Tab 2: General & Proxy
         t_gen = tk.Frame(nb, padx=8, pady=8)
@@ -779,9 +1389,11 @@ class TimeHoverLinux(tk.Tk):
         self.var_show_hol = tk.BooleanVar(value=self.settings["show_holiday_planner"])
         self.var_show_usdt = tk.BooleanVar(value=self.settings["show_usdt_price"])
         self.var_show_bm = tk.BooleanVar(value=self.settings["show_bargheman"])
+        self.var_clip_lens = tk.BooleanVar(value=self.settings.get("clipboard_lens_enabled", True))
+        self.var_show_pulse = tk.BooleanVar(value=self.settings.get("show_connection_pulse", True))
         for lbl, var in (("تقویم ماهانه", self.var_show_cal), ("آب‌وهوا و آلودگی هوا (AQI)", self.var_show_weather),
                          ("هوشمند تعطیلات ۲۰ روزه", self.var_show_hol), ("میانگین ۵ صرافی تتر", self.var_show_usdt),
-                         ("خاموشی برق من", self.var_show_bm)):
+                         ("خاموشی برق من", self.var_show_bm), ("لنز هوشمند کلیپ‌بورد", self.var_clip_lens), ("رادار سلامت اتصال و v2rayN", self.var_show_pulse)):
             tk.Checkbutton(t_gen, text=lbl, variable=var, anchor="e").pack(fill="x")
 
         city_names = ["خودکار (IP)"] + [c[0] for c in IRAN_CITIES]
@@ -822,7 +1434,7 @@ class TimeHoverLinux(tk.Tk):
         tk.Label(t_ab, text=f"حامد صالحی (Hamed Salehi) — {APP_VERSION}", font=("Sans", 10, "bold"), anchor="e").pack(fill="x")
         tk.Label(
             t_ab,
-            text="طراح و توسعه‌دهنده TimeHover؛ دستیار فوق‌سبک و هوشمند دسکتاپ برای کاربران ایرانی با تمرکز بر سرعت، زیبایی، پایداری و حفظ حریم خصوصی.\n\nمجوز BSAL-1.0: استفاده شخصی، آموزشی و بشردوستانه کاملاً آزاد است؛ هرگونه استفاده تجاری یا حذف نام سازنده ممنوع است.\nTelegram: @Ham3d_Note  |  GitHub: Ham3d-s",
+            text="طراح و توسعه‌دهنده TimeHover؛ دستیار فوق‌سبک و هوشمند دسکتاپ برای کاربران ایرانی.\n\n✨ تازه‌های نسخه جدید:\n• نجات‌دهنده هوشمند کیبورد (فارسی ⇄ انگلیسی)\n• کپسول چنددارایی بازار (تتر، بیت‌کوین، گرام تلگرام، تون، اتریوم و سولانا) از ده‌ها منبع بدون API Key\n• سامانه مقاوم برق من با اتصال مستقیم و استخراج هوشمند توکن\n• لنز کلیپ‌بورد + رادار زنده اینترنت و تونل v2rayN\n\nمجوز BSAL-1.0: استفاده غیرتجاری با حفظ نام سازنده آزاد است.\nTelegram: @Ham3d_Note  |  GitHub: Ham3d-s",
             font=("Sans", 9), justify="right", wraplength=300, anchor="e"
         ).pack(fill="x", pady=(6, 0))
 
@@ -853,6 +1465,10 @@ class TimeHoverLinux(tk.Tk):
         self.settings["show_holiday_planner"] = bool(self.var_show_hol.get())
         self.settings["show_usdt_price"] = bool(self.var_show_usdt.get())
         self.settings["show_bargheman"] = bool(self.var_show_bm.get())
+        self.settings["show_solar_rhythm"] = bool(self.var_show_solar.get())
+        self.settings["solar_adaptive_theme"] = bool(self.var_solar_adapt.get())
+        self.settings["clipboard_lens_enabled"] = bool(self.var_clip_lens.get())
+        self.settings["show_connection_pulse"] = bool(self.var_show_pulse.get())
         self.settings["weather_city"] = "AUTO" if self.var_city.get().startswith("خودکار") else self.var_city.get()
         try:
             self.settings["proxy_port"] = int(self.var_proxy_port.get().strip())
@@ -866,6 +1482,21 @@ class TimeHoverLinux(tk.Tk):
         self.switch_view("main")
         self.apply_theme_and_geometry()
         self.refresh_async()
+
+    def copy_clip(self):
+        if self.last_clip and self.last_clip.get("copy"):
+            try:
+                self.clipboard_clear()
+                self.clipboard_append(self.last_clip["copy"])
+                self.btn_clip_copy.config(text="✓ کپی شد")
+            except Exception:
+                pass
+
+    def dismiss_clip(self):
+        if self.last_clip:
+            self.dismissed_clip_raw = self.last_clip.get("raw", "")
+        self.last_clip = None
+        self.card_clip.pack_forget()
 
     def switch_view(self, mode):
         self.view_mode = mode
@@ -909,9 +1540,12 @@ class TimeHoverLinux(tk.Tk):
                 r += 1
 
     def apply_theme_and_geometry(self):
-        t = THEMES.get(self.settings.get("theme_id", "emerald"), THEMES["emerald"])
+        now_dt = datetime.datetime.now()
+        sol = compute_solar_rhythm(now_dt, self.settings.get("weather_city", "AUTO"), self.settings.get("solar_golden_minutes", 45))
+        eff_tid, eff_op = resolve_adaptive_theme(self.settings, now_dt, sol)
+        t = THEMES.get(eff_tid, THEMES["emerald"])
         try:
-            self.attributes("-alpha", float(self.settings.get("opacity", 0.94)))
+            self.attributes("-alpha", float(eff_op))
         except Exception:
             pass
         self.configure(bg=t["bg"])
@@ -922,7 +1556,8 @@ class TimeHoverLinux(tk.Tk):
         for btn in (self.btn_close, self.btn_settings, self.btn_refresh):
             btn.config(bg=t["card"], fg=t["accent"] if btn == self.btn_refresh else t["fg"])
 
-        for card in (self.card_date, self.card_weather, self.card_holiday, self.card_usdt, self.card_bm, self.card_cal):
+        self.lbl_pulse.config(bg=t["card"], fg=self.last_pulse["color"] if self.last_pulse else t["muted"])
+        for card in (self.card_date, self.card_clip, self.card_weather, self.card_solar, self.card_holiday, self.card_usdt, self.card_bm, self.card_cal):
             card.config(bg=t["card"])
         self.lbl_shamsi.config(bg=t["card"], fg=t["accent"])
         self.lbl_subdates.config(bg=t["card"], fg=t["muted"])
@@ -933,7 +1568,13 @@ class TimeHoverLinux(tk.Tk):
         self.cal_grid_frame.config(bg=t["card"])
 
         # Toggle module visibility cleanly
-        for card, key in ((self.card_weather, "show_weather_aqi"), (self.card_usdt, "show_usdt_price"),
+        self.lbl_clip_badge.config(bg=t["card"], fg="#38BDF8")
+        self.lbl_clip_primary.config(bg=t["card"], fg=t["fg"])
+        self.lbl_clip_secondary.config(bg=t["card"], fg=t["muted"])
+        self.lbl_solar_phase.config(bg=t["card"], fg=t["fg"])
+        self.lbl_solar_cd.config(bg=t["card"], fg=t["accent"])
+        self.lbl_solar_bar.config(bg=t["card"], fg=t["muted"])
+        for card, key in ((self.card_weather, "show_weather_aqi"), (self.card_solar, "show_solar_rhythm"), (self.card_usdt, "show_usdt_price"),
                           (self.card_bm, "show_bargheman"), (self.card_cal, "show_monthly_calendar")):
             card.pack_forget()
             if self.settings.get(key, True):
@@ -968,6 +1609,36 @@ class TimeHoverLinux(tk.Tk):
         else:
             self.card_holiday.pack_forget()
 
+        if self.settings.get("show_solar_rhythm", True):
+            sol = compute_solar_rhythm(now, self.settings.get("weather_city", "AUTO"), self.settings.get("solar_golden_minutes", 45))
+            glyph = "☀" if sol["phase"] == "Day" else ("🌇" if sol["phase"] == "GoldenHour" else "🌙")
+            self.lbl_solar_phase.config(text=f"{glyph} {sol['phase_fa']} • {sol['city']}")
+            self.lbl_solar_cd.config(text=sol["countdown"])
+            self.lbl_solar_bar.config(text=f"طلوع {to_fa(sol['sunrise'].strftime('%H:%M'))}  •  طول روز {to_fa(sol['daylight_hm'][0])}س {to_fa(sol['daylight_hm'][1])}د  •  غروب {to_fa(sol['sunset'].strftime('%H:%M'))}")
+
+        if self.settings.get("clipboard_lens_enabled", True):
+            try:
+                cb = self.clipboard_get()
+            except Exception:
+                cb = ""
+            if cb and cb.strip() != self.dismissed_clip_raw:
+                res = analyze_clipboard_text(cb, now, self.last_usdt_avg,
+                                             self.settings.get("clipboard_lens_currency", True),
+                                             self.settings.get("clipboard_lens_dates", True))
+                if res:
+                    self.last_clip = res
+                    self.lbl_clip_badge.config(text=f"{res['glyph']} {res['badge']}", fg=res["accent"])
+                    self.lbl_clip_primary.config(text=res["primary"])
+                    self.lbl_clip_secondary.config(text=res["secondary"])
+                    if not self.card_clip.winfo_ismapped():
+                        self.card_clip.pack(fill="x", pady=(0, 7), after=self.card_date)
+                else:
+                    self.card_clip.pack_forget()
+            else:
+                self.card_clip.pack_forget()
+        else:
+            self.card_clip.pack_forget()
+
         self.after(1000, self.tick_clock)
 
     def refresh_async(self):
@@ -975,8 +1646,15 @@ class TimeHoverLinux(tk.Tk):
             avg, cnt = fetch_usdt_5ex(self.settings) if self.settings.get("show_usdt_price", True) else (0, 0)
             w = fetch_weather_and_aqi(self.settings) if self.settings.get("show_weather_aqi", True) else None
             bm_state, bm_items = fetch_bargheman_outages(self.settings) if self.settings.get("show_bargheman", True) else ("off", [])
+            pulse = probe_connection_pulse(self.settings) if self.settings.get("show_connection_pulse", True) else None
 
             def update_ui():
+                self.last_usdt_avg = avg
+                self.last_pulse = pulse
+                if pulse:
+                    loc = (pulse["loc"] + " ") if pulse["loc"] else ""
+                    ms_txt = f"{loc}{to_fa(pulse['tun_ms'])}ms" if pulse["tun_ok"] else ("تونل ✗" if pulse["ir_ok"] else "آفلاین")
+                    self.lbl_pulse.config(text=f"● {ms_txt}", fg=pulse["color"])
                 if avg > 0:
                     self.lbl_usdt.config(text=f"تتر: {to_fa(f'{avg:,}'.replace(',', '٬'))} تومان  ({to_fa(cnt)} صرافی)")
                 else:

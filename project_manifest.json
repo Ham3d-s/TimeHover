@@ -1,0 +1,38 @@
+{
+  "name": "TimeHover",
+  "version_source": "VERSION",
+  "license": "BSAL-1.0",
+  "author": "Hamed Salehi (Ham3d-s)",
+  "csharp_sources": [
+    "AssemblyInfo.cs",
+    "AppVersion.cs",
+    "Program.cs",
+    "AppSettings.cs",
+    "NetworkClientFactory.cs",
+    "ThemePalette.cs",
+    "CalendarEngine.cs",
+    "TimeIrService.cs",
+    "UsdtPriceService.cs",
+    "WeatherAqiService.cs",
+    "HolidayPlannerService.cs",
+    "BargheManService.cs",
+    "OutageAlertManager.cs",
+    "ClipboardLensService.cs",
+    "ConnectionPulseService.cs",
+    "LivePortalService.cs",
+    "LanWormholeService.cs",
+    "KeyboardRescueService.cs",
+    "MarketAssetsService.cs",
+    "AboutCreatorBuilder.cs",
+    "TaskbarClockWatcher.cs",
+    "WindowBlurHelper.cs",
+    "CalendarPopupWindow.cs",
+    "TrayIconManager.cs",
+    "PhoneRemoteMirrorEngine.cs"
+  ],
+  "forbidden_patterns": [
+    "StealthGuardService",
+    "StealthGuardEnabled",
+    "PrivacyMask"
+  ]
+}

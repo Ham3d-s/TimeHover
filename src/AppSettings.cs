@@ -32,6 +32,7 @@ namespace TimeHover
         public string BargheManToken { get; set; }
         public string BargheManMobile { get; set; }
         public bool BargheManAutoOtp { get; set; }
+        public string BargheManCustomFeedUrl { get; set; }
 
         // Appearance personalization
         public string ThemeId { get; set; }
@@ -65,6 +66,73 @@ namespace TimeHover
         public string RouteTimeIr { get; set; }
         public string RouteBargheMan { get; set; }
 
+        // v2.0.0 — Ambient Clipboard Lens
+        public bool ClipboardLensEnabled { get; set; }
+        public bool ClipboardLensCurrency { get; set; }
+        public bool ClipboardLensDates { get; set; }
+
+        // v2.0.0 — Live Connection & Tunnel Pulse
+        public bool ShowConnectionPulse { get; set; }
+        public int PulseIntervalSeconds { get; set; }
+
+        // v2.0.0 — Live Telemetry Tray
+        public bool TrayTelemetryEnabled { get; set; }
+        public string TrayTelemetryMetric { get; set; } // "AQI", "Pulse", "Off"
+        public bool TrayOutageDotEnabled { get; set; }
+
+        // v2.0.0 — Keyboard Rescue (Farsi <-> English)
+        public bool KeyboardRescueEnabled { get; set; }
+        public bool KeyboardRescueAutoWatch { get; set; }
+        public string KeyboardRescueHotkey { get; set; } // "Ctrl+Shift+Q", "Ctrl+Shift+L", "Alt+Shift+Q", "Pause"
+        public string KeyboardRescueDirection { get; set; } // "Auto", "EnToFa", "FaToEn"
+        public string KeyboardRescueLayout { get; set; } // "Standard", "Legacy"
+        public bool KeyboardRescueSwitchLayout { get; set; }
+        public string KeyboardRescueOutputMode { get; set; } // "Both", "InPlace", "AppCard"
+        public bool KeyboardRescueShowToast { get; set; }
+
+        // v2.0.0 — Multi-Asset Market Switcher (Default: USDT, BTC, GRAM)
+        public string MarketEnabledAssets { get; set; } // CSV e.g. "USDT,BTC,GRAM"
+        public string MarketDefaultAsset { get; set; } // "USDT"
+        public string MarketDisplayUnit { get; set; } // "Both", "Toman", "Usd"
+        public bool MarketShowSparkline { get; set; }
+        public bool MarketShowChange24h { get; set; }
+        public int MarketAutoRotateSeconds { get; set; } // 0 = off
+        public int MarketLiveTickSeconds { get; set; } // 0 = off, 1..60 = live anti-ban chart tick
+
+        // v2.0.0 — Complete Granular Visibility Toggles (Every button & section can be toggled!)
+        public bool ShowHijriDate { get; set; }
+        public bool ShowGregorianDate { get; set; }
+        public bool ShowOccasions { get; set; }
+        public bool ShowHeaderRefreshBtn { get; set; }
+        public bool ShowHeaderKbRescueBtn { get; set; }
+        public bool ShowHeaderPortalBtn { get; set; }
+        public bool ShowHeaderWormholeBtn { get; set; }
+
+        // v2.0.0 — Live DWM Portal & Ephemeral LAN Wormhole
+        public bool PortalEnabled { get; set; }
+        public string PortalHotkey { get; set; }
+        public bool WormholeEnabled { get; set; }
+        public int WormholeTimeoutMinutes { get; set; }
+        public int WormholePort { get; set; }
+        public bool WormholeAllowFiles { get; set; }
+        public bool WormholeAllowRemote { get; set; }
+        public bool WormholeAllowMirror { get; set; }
+        public bool WormholeAllowBurnVault { get; set; }
+        public string WormholeMirrorQuality { get; set; }
+        public string WormholeReceiveDir { get; set; }
+        public string WormholeConnectMode { get; set; }
+        public string WormholeTunnelRoute { get; set; }
+        public string WormholeProxyProtocol { get; set; }
+        public bool WormholeIncludeMeshVpn { get; set; }
+        public bool WormholeUseWebSocket { get; set; }
+        public string WormholeCustomTunnelCmd { get; set; }
+
+        // v2.0.0 — Per-Module Customizable Refresh Intervals (minutes)
+        public int RefreshIntervalMarketMinutes { get; set; }
+        public int RefreshIntervalWeatherMinutes { get; set; }
+        public int RefreshIntervalBargheManMinutes { get; set; }
+        public int RefreshIntervalTimeIrMinutes { get; set; }
+
         public AppSettings()
         {
             ShowMonthlyCalendar = false;
@@ -85,6 +153,7 @@ namespace TimeHover
             BargheManToken = string.Empty;
             BargheManMobile = string.Empty;
             BargheManAutoOtp = true;
+            BargheManCustomFeedUrl = string.Empty;
 
             ThemeId = "emerald";
             FontFamilyName = "Vazirmatn";
@@ -113,6 +182,65 @@ namespace TimeHover
             RouteUsdt = "System";
             RouteTimeIr = "System";
             RouteBargheMan = "System";
+
+            ClipboardLensEnabled = true;
+            ClipboardLensCurrency = true;
+            ClipboardLensDates = true;
+
+            ShowConnectionPulse = true;
+            PulseIntervalSeconds = 60;
+
+            TrayTelemetryEnabled = true;
+            TrayTelemetryMetric = "AQI";
+            TrayOutageDotEnabled = true;
+
+            KeyboardRescueEnabled = true;
+            KeyboardRescueAutoWatch = true;
+            KeyboardRescueHotkey = "Alt+Q";
+            KeyboardRescueDirection = "Auto";
+            KeyboardRescueLayout = "Standard";
+            KeyboardRescueSwitchLayout = true;
+            KeyboardRescueOutputMode = "Both";
+            KeyboardRescueShowToast = true;
+
+            MarketEnabledAssets = "USDT,BTC,GRAM";
+            MarketDefaultAsset = "USDT";
+            MarketDisplayUnit = "Both";
+            MarketShowSparkline = true;
+            MarketShowChange24h = true;
+            MarketAutoRotateSeconds = 0;
+            MarketLiveTickSeconds = 0;
+
+            ShowHijriDate = true;
+            ShowGregorianDate = true;
+            ShowOccasions = true;
+            ShowHeaderRefreshBtn = true;
+            ShowHeaderKbRescueBtn = true;
+            ShowHeaderPortalBtn = true;
+            ShowHeaderWormholeBtn = true;
+
+            PortalEnabled = true;
+            PortalHotkey = "Alt+P";
+            WormholeEnabled = true;
+            WormholeTimeoutMinutes = 5;
+            WormholePort = 54888;
+            WormholeAllowFiles = true;
+            WormholeAllowRemote = true;
+            WormholeAllowMirror = true;
+            WormholeAllowBurnVault = true;
+            WormholeMirrorQuality = "Balanced";
+            WormholeReceiveDir = string.Empty;
+            WormholeConnectMode = "Auto";
+            WormholeTunnelRoute = "Auto";
+            WormholeProxyProtocol = "Auto";
+            WormholeIncludeMeshVpn = true;
+            WormholeUseWebSocket = true;
+            WormholeCustomTunnelCmd = string.Empty;
+
+            RefreshIntervalMarketMinutes = 2;
+            RefreshIntervalWeatherMinutes = 30;
+            RefreshIntervalBargheManMinutes = 30;
+            RefreshIntervalTimeIrMinutes = 30;
         }
 
         private static string GetSettingsPath()
@@ -144,7 +272,6 @@ namespace TimeHover
             string s = stored.Trim();
             if (!s.StartsWith(DpapiPrefix, StringComparison.Ordinal))
             {
-                // Backward compatibility with older plaintext settings.conf
                 return s;
             }
             try
@@ -165,9 +292,16 @@ namespace TimeHover
             try
             {
                 string path = GetSettingsPath();
-                if (!File.Exists(path)) return s;
+                string bakPath = path + ".bak";
+                string sourcePath = path;
+                if (!File.Exists(sourcePath) || new FileInfo(sourcePath).Length == 0)
+                {
+                    if (File.Exists(bakPath) && new FileInfo(bakPath).Length > 0) sourcePath = bakPath;
+                    else return s;
+                }
 
-                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                string[] lines = File.ReadAllLines(sourcePath, Encoding.UTF8);
+                if (lines.Length == 0 && File.Exists(bakPath)) lines = File.ReadAllLines(bakPath, Encoding.UTF8);
                 for (int i = 0; i < lines.Length; i++)
                 {
                     string line = lines[i];
@@ -197,6 +331,7 @@ namespace TimeHover
                     else if (key == "BargheManToken") s.BargheManToken = UnprotectSecret(val);
                     else if (key == "BargheManMobile") s.BargheManMobile = val;
                     else if (key == "BargheManAutoOtp" && bool.TryParse(val, out b)) s.BargheManAutoOtp = b;
+                    else if (key == "BargheManCustomFeedUrl") s.BargheManCustomFeedUrl = UnprotectSecret(val);
                     else if (key == "ThemeId" && !string.IsNullOrEmpty(val)) s.ThemeId = val;
                     else if (key == "FontFamilyName" && !string.IsNullOrEmpty(val)) s.FontFamilyName = val;
                     else if (key == "UiScale" && double.TryParse(val, NumberStyles.Any, CultureInfo.InvariantCulture, out d) && d >= 0.8 && d <= 1.35) s.UiScale = d;
@@ -221,6 +356,57 @@ namespace TimeHover
                     else if (key == "RouteUsdt" && !string.IsNullOrEmpty(val)) s.RouteUsdt = val;
                     else if (key == "RouteTimeIr" && !string.IsNullOrEmpty(val)) s.RouteTimeIr = val;
                     else if (key == "RouteBargheMan" && !string.IsNullOrEmpty(val)) s.RouteBargheMan = val;
+                    else if (key == "ClipboardLensEnabled" && bool.TryParse(val, out b)) s.ClipboardLensEnabled = b;
+                    else if (key == "ClipboardLensCurrency" && bool.TryParse(val, out b)) s.ClipboardLensCurrency = b;
+                    else if (key == "ClipboardLensDates" && bool.TryParse(val, out b)) s.ClipboardLensDates = b;
+                    else if (key == "ShowConnectionPulse" && bool.TryParse(val, out b)) s.ShowConnectionPulse = b;
+                    else if (key == "PulseIntervalSeconds" && int.TryParse(val, out n) && n >= 15 && n <= 600) s.PulseIntervalSeconds = n;
+                    else if (key == "TrayTelemetryEnabled" && bool.TryParse(val, out b)) s.TrayTelemetryEnabled = b;
+                    else if (key == "TrayTelemetryMetric" && !string.IsNullOrEmpty(val)) s.TrayTelemetryMetric = val;
+                    else if (key == "TrayOutageDotEnabled" && bool.TryParse(val, out b)) s.TrayOutageDotEnabled = b;
+                    else if (key == "KeyboardRescueEnabled" && bool.TryParse(val, out b)) s.KeyboardRescueEnabled = b;
+                    else if (key == "KeyboardRescueAutoWatch" && bool.TryParse(val, out b)) s.KeyboardRescueAutoWatch = b;
+                    else if (key == "KeyboardRescueHotkey" && !string.IsNullOrEmpty(val)) s.KeyboardRescueHotkey = val;
+                    else if (key == "KeyboardRescueDirection" && !string.IsNullOrEmpty(val)) s.KeyboardRescueDirection = val;
+                    else if (key == "KeyboardRescueLayout" && !string.IsNullOrEmpty(val)) s.KeyboardRescueLayout = val;
+                    else if (key == "KeyboardRescueSwitchLayout" && bool.TryParse(val, out b)) s.KeyboardRescueSwitchLayout = b;
+                    else if (key == "KeyboardRescueOutputMode" && !string.IsNullOrEmpty(val)) s.KeyboardRescueOutputMode = val;
+                    else if (key == "KeyboardRescueShowToast" && bool.TryParse(val, out b)) s.KeyboardRescueShowToast = b;
+                    else if (key == "MarketEnabledAssets" && !string.IsNullOrEmpty(val)) s.MarketEnabledAssets = val;
+                    else if (key == "MarketDefaultAsset" && !string.IsNullOrEmpty(val)) s.MarketDefaultAsset = val;
+                    else if (key == "MarketDisplayUnit" && !string.IsNullOrEmpty(val)) s.MarketDisplayUnit = val;
+                    else if (key == "MarketShowSparkline" && bool.TryParse(val, out b)) s.MarketShowSparkline = b;
+                    else if (key == "MarketShowChange24h" && bool.TryParse(val, out b)) s.MarketShowChange24h = b;
+                    else if (key == "MarketAutoRotateSeconds" && int.TryParse(val, out n) && n >= 0 && n <= 3600) s.MarketAutoRotateSeconds = n;
+                    else if (key == "MarketLiveTickSeconds" && int.TryParse(val, out n) && n >= 0 && n <= 3600) s.MarketLiveTickSeconds = n;
+                    else if (key == "ShowHijriDate" && bool.TryParse(val, out b)) s.ShowHijriDate = b;
+                    else if (key == "ShowGregorianDate" && bool.TryParse(val, out b)) s.ShowGregorianDate = b;
+                    else if (key == "ShowOccasions" && bool.TryParse(val, out b)) s.ShowOccasions = b;
+                    else if (key == "ShowHeaderRefreshBtn" && bool.TryParse(val, out b)) s.ShowHeaderRefreshBtn = b;
+                    else if (key == "ShowHeaderKbRescueBtn" && bool.TryParse(val, out b)) s.ShowHeaderKbRescueBtn = b;
+                    else if (key == "ShowHeaderPortalBtn" && bool.TryParse(val, out b)) s.ShowHeaderPortalBtn = b;
+                    else if (key == "ShowHeaderWormholeBtn" && bool.TryParse(val, out b)) s.ShowHeaderWormholeBtn = b;
+                    else if (key == "PortalEnabled" && bool.TryParse(val, out b)) s.PortalEnabled = b;
+                    else if (key == "PortalHotkey" && !string.IsNullOrEmpty(val)) s.PortalHotkey = val;
+                    else if (key == "WormholeEnabled" && bool.TryParse(val, out b)) s.WormholeEnabled = b;
+                    else if (key == "WormholeTimeoutMinutes" && int.TryParse(val, out n) && n >= 1 && n <= 60) s.WormholeTimeoutMinutes = n;
+                    else if (key == "WormholePort" && int.TryParse(val, out n) && (n == 0 || (n >= 1024 && n <= 65535))) s.WormholePort = n;
+                    else if (key == "WormholeAllowFiles" && bool.TryParse(val, out b)) s.WormholeAllowFiles = b;
+                    else if (key == "WormholeAllowRemote" && bool.TryParse(val, out b)) s.WormholeAllowRemote = b;
+                    else if (key == "WormholeAllowMirror" && bool.TryParse(val, out b)) s.WormholeAllowMirror = b;
+                    else if (key == "WormholeAllowBurnVault" && bool.TryParse(val, out b)) s.WormholeAllowBurnVault = b;
+                    else if (key == "WormholeMirrorQuality" && !string.IsNullOrEmpty(val)) s.WormholeMirrorQuality = val;
+                    else if (key == "WormholeReceiveDir") s.WormholeReceiveDir = val;
+                    else if (key == "WormholeConnectMode" && !string.IsNullOrEmpty(val)) s.WormholeConnectMode = val;
+                    else if (key == "WormholeTunnelRoute" && !string.IsNullOrEmpty(val)) s.WormholeTunnelRoute = val;
+                    else if (key == "WormholeProxyProtocol" && !string.IsNullOrEmpty(val)) s.WormholeProxyProtocol = val;
+                    else if (key == "WormholeIncludeMeshVpn" && bool.TryParse(val, out b)) s.WormholeIncludeMeshVpn = b;
+                    else if (key == "WormholeUseWebSocket" && bool.TryParse(val, out b)) s.WormholeUseWebSocket = b;
+                    else if (key == "WormholeCustomTunnelCmd") s.WormholeCustomTunnelCmd = val;
+                    else if (key == "RefreshIntervalMarketMinutes" && int.TryParse(val, out n) && n >= 0) s.RefreshIntervalMarketMinutes = n;
+                    else if (key == "RefreshIntervalWeatherMinutes" && int.TryParse(val, out n) && n >= 0) s.RefreshIntervalWeatherMinutes = n;
+                    else if (key == "RefreshIntervalBargheManMinutes" && int.TryParse(val, out n) && n >= 0) s.RefreshIntervalBargheManMinutes = n;
+                    else if (key == "RefreshIntervalTimeIrMinutes" && int.TryParse(val, out n) && n >= 0) s.RefreshIntervalTimeIrMinutes = n;
                 }
             }
             catch { }
@@ -248,6 +434,7 @@ namespace TimeHover
                 sb.AppendLine("BargheManToken=" + ProtectSecret(BargheManToken));
                 sb.AppendLine("BargheManMobile=" + (BargheManMobile ?? string.Empty).Trim());
                 sb.AppendLine("BargheManAutoOtp=" + BargheManAutoOtp);
+                sb.AppendLine("BargheManCustomFeedUrl=" + ProtectSecret(BargheManCustomFeedUrl));
                 sb.AppendLine("ThemeId=" + (ThemeId ?? "emerald"));
                 sb.AppendLine("FontFamilyName=" + (FontFamilyName ?? "Vazirmatn"));
                 sb.AppendLine("UiScale=" + UiScale.ToString("0.00", CultureInfo.InvariantCulture));
@@ -272,7 +459,71 @@ namespace TimeHover
                 sb.AppendLine("RouteUsdt=" + (RouteUsdt ?? "System"));
                 sb.AppendLine("RouteTimeIr=" + (RouteTimeIr ?? "System"));
                 sb.AppendLine("RouteBargheMan=" + (RouteBargheMan ?? "System"));
-                File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+
+                sb.AppendLine("ClipboardLensEnabled=" + ClipboardLensEnabled);
+                sb.AppendLine("ClipboardLensCurrency=" + ClipboardLensCurrency);
+                sb.AppendLine("ClipboardLensDates=" + ClipboardLensDates);
+
+                sb.AppendLine("ShowConnectionPulse=" + ShowConnectionPulse);
+                sb.AppendLine("PulseIntervalSeconds=" + PulseIntervalSeconds.ToString(CultureInfo.InvariantCulture));
+
+                sb.AppendLine("TrayTelemetryEnabled=" + TrayTelemetryEnabled);
+                sb.AppendLine("TrayTelemetryMetric=" + (TrayTelemetryMetric ?? "AQI"));
+                sb.AppendLine("TrayOutageDotEnabled=" + TrayOutageDotEnabled);
+                sb.AppendLine("KeyboardRescueEnabled=" + KeyboardRescueEnabled);
+                sb.AppendLine("KeyboardRescueAutoWatch=" + KeyboardRescueAutoWatch);
+                sb.AppendLine("KeyboardRescueHotkey=" + (KeyboardRescueHotkey ?? "Alt+Q"));
+                sb.AppendLine("KeyboardRescueDirection=" + (KeyboardRescueDirection ?? "Auto"));
+                sb.AppendLine("KeyboardRescueLayout=" + (KeyboardRescueLayout ?? "Standard"));
+                sb.AppendLine("KeyboardRescueSwitchLayout=" + KeyboardRescueSwitchLayout);
+                sb.AppendLine("KeyboardRescueOutputMode=" + (KeyboardRescueOutputMode ?? "Both"));
+                sb.AppendLine("KeyboardRescueShowToast=" + KeyboardRescueShowToast);
+                sb.AppendLine("MarketEnabledAssets=" + (MarketEnabledAssets ?? "USDT,BTC,GRAM"));
+                sb.AppendLine("MarketDefaultAsset=" + (MarketDefaultAsset ?? "USDT"));
+                sb.AppendLine("MarketDisplayUnit=" + (MarketDisplayUnit ?? "Both"));
+                sb.AppendLine("MarketShowSparkline=" + MarketShowSparkline);
+                sb.AppendLine("MarketShowChange24h=" + MarketShowChange24h);
+                sb.AppendLine("MarketAutoRotateSeconds=" + MarketAutoRotateSeconds.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("MarketLiveTickSeconds=" + MarketLiveTickSeconds.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("ShowHijriDate=" + ShowHijriDate);
+                sb.AppendLine("ShowGregorianDate=" + ShowGregorianDate);
+                sb.AppendLine("ShowOccasions=" + ShowOccasions);
+                sb.AppendLine("ShowHeaderRefreshBtn=" + ShowHeaderRefreshBtn);
+                sb.AppendLine("ShowHeaderKbRescueBtn=" + ShowHeaderKbRescueBtn);
+                sb.AppendLine("ShowHeaderPortalBtn=" + ShowHeaderPortalBtn);
+                sb.AppendLine("ShowHeaderWormholeBtn=" + ShowHeaderWormholeBtn);
+                sb.AppendLine("PortalEnabled=" + PortalEnabled);
+                sb.AppendLine("PortalHotkey=" + (PortalHotkey ?? "Alt+P"));
+                sb.AppendLine("WormholeEnabled=" + WormholeEnabled);
+                sb.AppendLine("WormholeTimeoutMinutes=" + WormholeTimeoutMinutes.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("WormholePort=" + WormholePort.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("WormholeAllowFiles=" + WormholeAllowFiles);
+                sb.AppendLine("WormholeAllowRemote=" + WormholeAllowRemote);
+                sb.AppendLine("WormholeAllowMirror=" + WormholeAllowMirror);
+                sb.AppendLine("WormholeAllowBurnVault=" + WormholeAllowBurnVault);
+                sb.AppendLine("WormholeMirrorQuality=" + (WormholeMirrorQuality ?? "Balanced"));
+                sb.AppendLine("WormholeReceiveDir=" + (WormholeReceiveDir ?? string.Empty).Trim());
+                sb.AppendLine("WormholeConnectMode=" + (WormholeConnectMode ?? "Auto"));
+                sb.AppendLine("WormholeTunnelRoute=" + (WormholeTunnelRoute ?? "Auto"));
+                sb.AppendLine("WormholeProxyProtocol=" + (WormholeProxyProtocol ?? "Auto"));
+                sb.AppendLine("WormholeIncludeMeshVpn=" + WormholeIncludeMeshVpn);
+                sb.AppendLine("WormholeUseWebSocket=" + WormholeUseWebSocket);
+                sb.AppendLine("WormholeCustomTunnelCmd=" + (WormholeCustomTunnelCmd ?? string.Empty).Trim());
+                sb.AppendLine("RefreshIntervalMarketMinutes=" + RefreshIntervalMarketMinutes.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("RefreshIntervalWeatherMinutes=" + RefreshIntervalWeatherMinutes.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("RefreshIntervalBargheManMinutes=" + RefreshIntervalBargheManMinutes.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("RefreshIntervalTimeIrMinutes=" + RefreshIntervalTimeIrMinutes.ToString(CultureInfo.InvariantCulture));
+
+                // Atomic write with .bak self-healing fallback against sudden power outages
+                string tmpPath = path + ".tmp";
+                string bakPath = path + ".bak";
+                File.WriteAllText(tmpPath, sb.ToString(), Encoding.UTF8);
+                if (File.Exists(path))
+                {
+                    try { File.Copy(path, bakPath, true); } catch { }
+                    File.Delete(path);
+                }
+                File.Move(tmpPath, path);
             }
             catch { }
         }

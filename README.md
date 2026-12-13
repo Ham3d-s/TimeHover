@@ -6,7 +6,7 @@
 
 <p>
   <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Ham3d-s/TimeHover?style=for-the-badge&color=10B981&label=Latest%20Release" alt="Latest Release" />
+    <img src="https://img.shields.io/badge/Version-v2.0.0-10B981?style=for-the-badge" alt="Version" />
   </a>
   <a href="https://ham3d-s.github.io/TimeHover/">
     <img src="https://img.shields.io/badge/Live-Landing%20Page-0EA5E9?style=for-the-badge" alt="Landing Page" />
@@ -16,8 +16,6 @@
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-BSAL--1.0-F59E0B?style=for-the-badge" alt="License BSAL-1.0" />
   </a>
-    <img src="https://gitdiagram.com/diagram-badge.svg" alt="https://gitdiagram.com/ham3d-s/timehover" />
-    </a>
 </p>
 
 <p dir="rtl">
@@ -26,8 +24,6 @@
   <a href="https://github.com/Ham3d-s/TimeHover/releases/latest">⬇️ دانلود آخرین نسخه</a>
   &nbsp;•&nbsp;
   <a href="https://t.me/Ham3d_Note">💬 تلگرام سازنده</a>
-  &nbsp;•&nbsp;
-  <a href="https://github.com/Ham3d-s">🐙 گیت‌هاب سازنده</a>
 </p>
 
 </div>
@@ -58,7 +54,14 @@
 | **برق من + OTP + هشدار صوتی** | اتصال مستقیم به سامانه برق من (`uiapi2.saapa.ir`) با نمایش **روز هفته + بازه ساعت + تاریخ خاموشی**، ورود پیامکی (OTP) درون‌برنامه‌ای (خودکار و دستی)، و دو نوبت هشدار صوتی و نوتیفیکیشن شیشه‌ای قابل شخصی‌سازی (پیش‌فرض: ۳ ساعت و ۳۰ دقیقه قبل از خاموشی) |
 | **هایبرنت هوشمند پیش از خاموشی** | ۵ دقیقه قبل از شروع خاموشی (قابل تنظیم)، با زنگ هشدار و پنجره شمارش معکوس (قابل لغو تا ۹۰ ثانیه یا زمان دلخواه) سیستم را از طریق `powrprof.dll` وارد حالت **Hibernate** می‌کند تا برنامه‌های باز و اطلاعاتتان نسوزد (همراه با محافظ هوشمند عدم اجرا در لپ‌تاپ با شارژ بالای ۴۰٪) |
 | **هوشمند تعطیلات ۲۰ روز آینده** | اسکن خودکار تعطیلات رسمی شمسی و قمری در بازه قابل تنظیم (پیش‌فرض ۲۰ روز) و پیشنهاد هوشمند تعطیلات متصل یا سفر چندروزه با ۱ تا ۲ روز مرخصی؛ در صورت نبود فرصت، کاملاً مخفی می‌ماند |
-| **شخصی‌سازی زنده و `v2rayN`** | ۶ تم رنگی (۵ تم تیره شیشه‌ای + حالت روشن شیشه‌ای)، تغییر زنده فونت، مقیاس، شفافیت، گردی گوشه و افکت Acrylic، تأیید هوشمند رفرش (`✓` سبز / `!` زرد با گزارش تک‌تک سرویس‌ها) و انتخاب مسیر شبکه (**پیش‌فرض سیستم، پروکسی `v2rayN` یا مستقیم**) به تفکیک هر ماژول |
+| **نجات‌دهنده هوشمند کیبورد (`v2.0`)** | جایگزینی مستقیم متن اشتباه در همان کادر مبدا (حتی بدون نیاز به انتخاب دستی متن) و نمایش در کادر TimeHover با اعلان شیشه‌ای زیبا و قابلیت شخصی‌سازی ۳ حالته در تنظیمات (جایگزینی مستقیم، نمایش در برنامه یا هر دو)، با کلید میانبر `Alt+Q` و تغییر خودکار زبان کیبورد |
+| **کپسول چنددارایی بازار (`v2.0`)** | سوئیچ تمیز و تک‌کلیک روی آیکون هر ارز بین **تتر (`USDT`)، بیت‌کوین (`BTC`) و گرام تلگرام (`GRAM`)** (به‌همراه `TON/ETH/SOL` اختیاری) با ظاهر مینیمال، نمودار خطی زنده و درصد تغییر ۲۴ ساعته |
+| **لنز هوشمند کلیپ‌بورد بدون کلیک (`v2.0`)** | تشخیص خودکار و گسترده انواع فرمت‌های ارزی (`$`، یورو، پوند، درهم، لیر، تتر، تومان، ریال)، تاریخ‌های شمسی/میلادی (عددی و حروفی)، ISO 8601، بیش از ۲۰ منطقه زمانی (`UTC/EST/PST/CET`) و Unix Timestamp؛ تبدیل فوری با نرخ زنده تتر و دکمه کپی تک‌کلیک (در نبود متن مرتبط کاملاً مخفی) |
+| **رادار زنده اینترنت و سلامت تونل `v2rayN` (`v2.0`)** | سنجش موازی پینگ مستقیم شبکه داخلی و تونل `v2rayN` به همراه کشور خروجی IP در هدر پنجره برای تشخیص فوری وضعیت اتصال (سالم، فقط داخلی و تونل قطع، یا آفلاین) |
+| **پرتال زنده از هر تکه پنجره (`Live DWM Portal`)** | برش زنده و بلادرنگ ۶۰ فریم‌برثانیه با صفر مصرف CPU (`dwmapi.dll`) از هر مستطیل دلخواه هر پنجره با شورتکات `Alt+P` یا دکمه `⧉`، همراه با حالت شبح (Click-Through + محوشدگی خودکار با ماوس) و زوم با اسکرول |
+| **مرکز فرماندهی و کرم‌چاله بی‌سیم گوشی (`WebSocket 60Hz + Multi-Monitor + Smart Tunnel`)** | با اسکن یک QR بومی (بدون نیاز به نصب اپ روی گوشی): کانال دوطرفه **WebSocket کم‌تاخیر**، **ترک‌پد لمسی + کیبورد صوتی فارسی + کنترلر مدیا/اسلاید/قفل**، **پخش زنده تمام‌صفحه عمودی/افقی با انتخاب چند مانیتور (تا کیفیت 1920p Ultra HD)** و کلیک لمسی، انتقال دوطرفه فایل و کلیپ‌بورد، **پاکت خودتخریب یک‌بارخوان در RAM** و **موتور اتصال هوشمند چندمسیره** (Wi-Fi LAN، Windows Hotspot، USB Tethering، Mesh VPN مثل Tailscale/ZeroTier، و پل داخلی SOCKS5/HTTP برای تونل HTTPS از طریق Pinggy، localhost.run، Cloudflare و دستور سفارشی) |
+| **آیکون تله‌متری زنده کنار ساعت (`v2.0`)** | نمایش حلقه رنگی زنده دور آیکون روزشمار تسک‌بار بر اساس شاخص کیفیت هوا (`AQI`) یا وضعیت اتصال، به همراه نقطه هشدار نزدیکی خاموشی برق و نشانگر آماده بودن متن اصلاح‌شده کیبورد |
+| **شخصی‌سازی زنده و `v2rayN`** | ۷ تم رنگی (۶ تم تیره شیشه‌ای + ۱ حالت روشن شیشه‌ای)، تغییر زنده فونت، مقیاس، شفافیت، گردی گوشه و افکت Acrylic، تأیید هوشمند رفرش (`✓` سبز / `!` زرد با گزارش تک‌تک سرویس‌ها) و انتخاب مسیر شبکه (**پیش‌فرض سیستم، پروکسی `v2rayN` یا مستقیم**) به تفکیک هر ماژول |
 
 ### نصب و اجرای سریع
 
@@ -129,8 +132,16 @@ TimeHover/
 │   ├── WeatherAqiService.cs     # 3-source failover weather (Open-Meteo / wttr.in / Yr.no) + AQI
 │   ├── BargheManService.cs      # saapa.ir PlannedBlackoutsReport + in-app SMS OTP client
 │   ├── OutageAlertManager.cs    # Synthesized chime, Fluent Toast & Auto-Hibernate countdown
+│   ├── ClipboardLensService.cs  # Zero-click currency, date, timezone & Unix clipboard converter
+│   ├── ConnectionPulseService.cs# Concurrent direct Iran & v2rayN tunnel latency + exit IP radar
+│   ├── LivePortalService.cs     # 60fps GPU-composited DWM window-crop Picture-in-Picture portals
+│   ├── LanWormholeService.cs    # Zero-admin 4-tab LAN Hub (Files, Remote, Mirror, Burn Vault) + native QR
+│   ├── PhoneRemoteMirrorEngine.cs# Native Win32 SendInput Trackpad/Unicode Keyboard & MJPEG Screen Mirror
+│   ├── KeyboardRescueService.cs # Bidirectional Farsi/English wrong-layout auto-fixer & hotkey
+│   ├── MarketAssetsService.cs   # Zero-API-key multi-asset consensus (USDT/BTC/GRAM/TON/ETH/SOL)
+│   ├── AppVersion.cs            # Single Source of Truth version & plain-Persian What's New
 │   ├── HolidayPlannerService.cs # 20-day Iranian Solar/Lunar holiday & bridge-leave engine
-│   ├── ThemePalette.cs          # 6 live dark & frosted-light glass themes
+│   ├── ThemePalette.cs          # 7 live themes (6 dark glass palettes + frosted light)
 │   ├── AppSettings.cs           # Persistent local config (%AppData%\TimeHover\settings.conf)
 │   ├── AboutCreatorBuilder.cs   # Creator profile card & BSAL-1.0 license view
 │   ├── WindowBlurHelper.cs      # Win32 Acrylic blur & WS_EX_NOACTIVATE helper
@@ -138,6 +149,8 @@ TimeHover/
 │   ├── TimeHover.ico            # Multi-size vector-rendered application icon
 │   ├── creator.jpg              # Embedded creator portrait resource
 │   └── Build.bat                # Zero-dependency one-click Windows compiler script
+├── VERSION                      # Master semantic version synced via scripts/bump_version.py
+├── scripts/bump_version.py      # Automatic repository-wide version sync & CI consistency check
 ├── linux/                       # Lightweight Linux edition (timehover.py + install.sh)
 ├── docs/                        # Interactive Landing Page (GitHub Pages / Cloudflare Pages)
 └── .github/workflows/           # Automated Windows .exe & Linux .tar.gz GitHub Release CI/CD
@@ -146,9 +159,6 @@ TimeHover/
 </div>
 
 </details>
-
-### سازنده و مجوز انتشار (BSAL-1.0)
-
 
 </div>
 
@@ -164,8 +174,6 @@ TimeHover/
 > [!TIP]
 > Try the live interactive widget simulator, theme switcher, and Auto-Hibernate demo on the **[Official TimeHover Landing Page](https://ham3d-s.github.io/TimeHover/)**.
 
-
-
 ### Technical Feature Matrix
 
 | Module | Implementation & Capabilities |
@@ -177,9 +185,14 @@ TimeHover/
 | **BargheMan Outages, In-App OTP & Alerts** | Connects to `uiapi2.saapa.ir` (`PlannedBlackoutsReport`) with Persian weekday resolution, manual & automatic in-app SMS OTP renewal, synthesized harmonic chime, and customizable pre-outage Fluent Toast notifications (default 3h & 30m prior) |
 | **Smart Pre-Outage Auto-Hibernate** | Triggers a cancellable countdown modal (default 5 min prior, 90s grace) before scheduled blackouts and safely hibernates Windows via `powrprof.dll` (`SetSuspendState`) to protect open apps and hardware, with an optional laptop healthy-battery (>40%) guard |
 | **20-Day Holiday & Bridge-Leave Planner** | Scans upcoming official Iranian Solar & Lunar holidays to highlight consecutive off-days and 1–2 day bridge-leave trip opportunities; stays completely hidden when nothing notable is upcoming |
-| **Live Theming & Per-Module `v2rayN` Routing** | 6 live themes (5 dark glass palettes + Frosted Light), real-time font/scale/opacity/radius controls, honest per-service refresh telemetry (`✓` / `!` with hover report), and per-module routing (**System Proxy / `v2rayN` local mixed proxy / Direct**) with automatic failover |
-
-[![Architecture diagram of ham3d-s/timehover](https://gitdiagram.com/ham3d-s/timehover/diagram.png)](https://gitdiagram.com/ham3d-s/timehover?utm_source=readme&utm_medium=picture)
+| **Farsi ⇄ English Keyboard Rescue (`v2.0`)** | Replaces wrong-layout typing (`sghl` → `سلام`, `اثممخ` → `hello`) directly in-place (even without manual selection) and/or in the TimeHover card with a Fluent Glass toast notification, configurable in 3 modes via `Alt+Q` |
+| **Multi-Asset Market Switcher (`v2.0`)** | Clean click-only asset switching between **USDT, BTC, and Telegram GRAM** (plus optional TON/ETH/SOL) with minimal typography, live sparklines, and 24h change badges |
+| **Ambient Zero-Click Clipboard Lens (`v2.0`)** | Automatically recognizes 15+ currencies (`$`, `USD`, `USDT`, `EUR`, `GBP`, `AED`, `TRY`, Toman/Rial), Jalali & Gregorian dates (numeric & named), ISO 8601, 20+ timezones (`UTC/EST/PST/CET`), and 10/13-digit Unix timestamps—displaying live conversions with 1-click copy and staying hidden otherwise |
+| **Live Connection & `v2rayN` Tunnel Pulse (`v2.0`)** | Concurrently probes direct domestic Iran latency and `v2rayN` proxy/global tunnel health + exit country/IP in a compact header pill to distinguish ISP outages from dead proxy configs instantly |
+| **Live DWM Window-Crop Portal (`Alt+P`)** | Projects any arbitrary rectangular crop of any live window at 60fps with ~0% CPU via native `DwmRegisterThumbnail`, featuring Ghost Click-Through hover-fade mode, scroll-wheel aspect-locked zoom, and multi-portal support |
+| **Zero-App Phone Remote, Live Multi-Monitor Mirror & Smart Tunnel (`QR`)** | One QR scan unlocks a low-latency **RFC 6455 WebSocket** 4-tab command deck: **60Hz Touch Trackpad + Persian Voice Keyboard + Media/Slide/Lock Deck**, **Fullscreen Portrait/Landscape Multi-Monitor Live Mirror (up to 1920p Ultra HD)** with accurate rotated tap-to-click, bi-directional file/clipboard transfer, **RAM-only Burn-After-Reading Vault**, and a **Unified Smart Multi-Transport Engine** (LAN, Windows Hotspot, USB Tethering, Tailscale/ZeroTier Mesh VPN, and in-process SOCKS5/HTTP bridge for Pinggy, localhost.run, Cloudflare HTTP/2, or custom CLI tunnels) |
+| **Live Telemetry Tray Icon (`v2.0`)** | Displays a live color-ring around the Persian day-number tray icon (`AQI` / Connection Pulse) along with corner status indicators for imminent power outages and pending Keyboard Rescue fixes |
+| **Live Theming & Per-Module `v2rayN` Routing** | 7 live themes (6 dark glass palettes + Frosted Light), real-time font/scale/opacity/radius controls, honest per-service refresh telemetry (`✓` / `!` with hover report), and per-module routing (**System Proxy / `v2rayN` local mixed proxy / Direct**) with automatic failover |
 
 ### Quick Start
 

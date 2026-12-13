@@ -66,6 +66,15 @@ namespace TimeHover
             },
             new ThemePalette
             {
+                Id = "sunset", DisplayName = "غروب خورشیدی", IsLight = false,
+                BgTopHex = "#23151B", BgBottomHex = "#150D14",
+                CardBgHex = "#14FB923C", CardBorderHex = "#28FB923C", RootBorderHex = "#38F97316", DividerHex = "#1EFB923C",
+                TextPrimaryHex = "#FFF7ED", TextSecondaryHex = "#FED7AA", TextMutedHex = "#C29B89",
+                AccentHex = "#FB923C", AccentSoftHex = "#26FB923C", AccentTextOnHex = "#2E1003",
+                ButtonBgHex = "#14FFFFFF", ButtonHoverHex = "#28FFFFFF"
+            },
+            new ThemePalette
+            {
                 Id = "rose", DisplayName = "رز گلد", IsLight = false,
                 BgTopHex = "#1D1319", BgBottomHex = "#120B10",
                 CardBgHex = "#10FB7185", CardBorderHex = "#22FB7185", RootBorderHex = "#30FB7185", DividerHex = "#1AFB7185",
