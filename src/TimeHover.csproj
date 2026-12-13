@@ -43,6 +43,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="AppVersion.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="AppSettings.cs" />
     <Compile Include="NetworkClientFactory.cs" />
@@ -54,11 +55,18 @@
     <Compile Include="HolidayPlannerService.cs" />
     <Compile Include="BargheManService.cs" />
     <Compile Include="OutageAlertManager.cs" />
+    <Compile Include="ClipboardLensService.cs" />
+    <Compile Include="ConnectionPulseService.cs" />
+    <Compile Include="LivePortalService.cs" />
+    <Compile Include="LanWormholeService.cs" />
+    <Compile Include="KeyboardRescueService.cs" />
+    <Compile Include="MarketAssetsService.cs" />
     <Compile Include="AboutCreatorBuilder.cs" />
     <Compile Include="TaskbarClockWatcher.cs" />
     <Compile Include="WindowBlurHelper.cs" />
     <Compile Include="CalendarPopupWindow.cs" />
     <Compile Include="TrayIconManager.cs" />
+    <Compile Include="PhoneRemoteMirrorEngine.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

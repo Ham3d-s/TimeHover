@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release version tag (e.g. v1.0.0)'
+        description: 'Release version tag (e.g. v2.0.0)'
         required: true
-        default: 'v1.0.0'
+        default: 'v2.0.0'
 
 permissions:
   contents: write
@@ -20,6 +20,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify full repository sync, C#5 integrity & version consistency
+        shell: pwsh
+        run: |
+          python scripts/sync_repo.py --check
 
       - name: Determine release tag
         id: meta
@@ -50,6 +55,7 @@ jobs:
             /r:"%FW%\System.Windows.Forms.dll" ^
             /r:"%FW%\System.Security.dll" ^
             src\AssemblyInfo.cs ^
+            src\AppVersion.cs ^
             src\Program.cs ^
             src\AppSettings.cs ^
             src\NetworkClientFactory.cs ^
@@ -61,11 +67,18 @@ jobs:
             src\HolidayPlannerService.cs ^
             src\BargheManService.cs ^
             src\OutageAlertManager.cs ^
+            src\ClipboardLensService.cs ^
+            src\ConnectionPulseService.cs ^
+            src\LivePortalService.cs ^
+            src\LanWormholeService.cs ^
+            src\KeyboardRescueService.cs ^
+            src\MarketAssetsService.cs ^
             src\AboutCreatorBuilder.cs ^
             src\TaskbarClockWatcher.cs ^
             src\WindowBlurHelper.cs ^
             src\CalendarPopupWindow.cs ^
-            src\TrayIconManager.cs
+            src\TrayIconManager.cs ^
+            src\PhoneRemoteMirrorEngine.cs
 
       - name: Optional Authenticode Code Signing (when PFX secrets are configured)
         shell: pwsh
@@ -88,10 +101,11 @@ jobs:
         shell: pwsh
         run: |
           tar -czf TimeHover-Linux.tar.gz -C linux .
-          Compress-Archive -Path src\*, linux\*, LICENSE, README.md, CHANGELOG.md -DestinationPath TimeHover-Source.zip -Force
+          Compress-Archive -Path src\*, linux\*, scripts\*, VERSION, LICENSE, README.md, CHANGELOG.md -DestinationPath TimeHover-Source.zip -Force
           $hWin = (Get-FileHash TimeHover.exe -Algorithm SHA256).Hash
           $hLin = (Get-FileHash TimeHover-Linux.tar.gz -Algorithm SHA256).Hash
-          "$hWin  TimeHover.exe`n$hLin  TimeHover-Linux.tar.gz" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
+          $hSrc = (Get-FileHash TimeHover-Source.zip -Algorithm SHA256).Hash
+          "$hWin  TimeHover.exe`n$hLin  TimeHover-Linux.tar.gz`n$hSrc  TimeHover-Source.zip" | Out-File -FilePath SHA256SUMS.txt -Encoding ascii
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

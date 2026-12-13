@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("TimeHover")]
-[assembly: AssemblyDescription("TimeHover — دستیار فوق‌سبک و شیشه‌ای دسکتاپ برای ویندوز (تقویم سه‌گانه، آب‌وهوا و آلودگی هوا، تتر، تعطیلات و برق من)")]
+[assembly: AssemblyDescription("TimeHover v2.0.0 — دستیار فوق‌سبک و شیشه‌ای دسکتاپ (تقویم سه‌گانه، لنز کلیپ‌بورد، پرتال زنده صفحه، کرم‌چاله بی‌سیم گوشی، رادار v2rayN، آب‌وهوا، تتر و برق من)")]
 [assembly: AssemblyConfiguration("Release")]
 [assembly: AssemblyCompany("Hamed Salehi (Ham3d-s)")]
 [assembly: AssemblyProduct("TimeHover")]
@@ -11,6 +11,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCulture("")]
 
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyInformationalVersion("2.0.0")]

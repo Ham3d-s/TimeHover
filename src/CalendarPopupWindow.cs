@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -49,6 +50,111 @@ namespace TimeHover
         private RotateTransform _refreshSpin;
         private DispatcherTimer _refreshBadgeResetTimer;
         private Button _settingsBtn;
+        private Button _kbRescueBtn;
+        private Button _portalBtn;
+        private Button _wormholeBtn;
+        private Border _quickToolsDock;
+        private int _activePortalsCount;
+        private bool _kbRescueActive;
+        private string _kbRescueHotkeyLabel;
+        private Border _pulsePill;
+        private Ellipse _pulseDot;
+        private TextBlock _pulseText;
+        private ConnectionPulseSnapshot _lastPulseSnap;
+
+        // v2.0.0 Ambient Clipboard Lens
+        private Border _clipboardLensCard;
+        private TextBlock _clipGlyphText;
+        private TextBlock _clipBadgeText;
+        private TextBlock _clipPrimaryText;
+        private TextBlock _clipSecondaryText;
+        private Button _clipCopyBtn;
+        private Button _clipDismissBtn;
+        private ClipboardLensResult _lastClipResult;
+
+
+        // v2.0.0 Multi-Asset Market Capsule
+        private StackPanel _marketTabsPanel;
+        private Grid _marketBodyGrid;
+        private TranslateTransform _marketSlide;
+        private TextBlock _marketUsdText;
+        private Border _marketChangeBadge;
+        private TextBlock _marketChangeText;
+        private Canvas _marketChartCanvas;
+        private Line _marketChartBaseline;
+        private Polygon _marketChartArea;
+        private Polyline _marketSparkLine;
+        private Ellipse _marketChartDotHalo;
+        private Ellipse _marketChartDot;
+        private MarketBundleSnapshot _lastMarketBundle;
+        private string _activeMarketSymbol;
+        private DispatcherTimer _marketRotateTimer;
+        public string ActiveMarketSymbol { get { return string.IsNullOrEmpty(_activeMarketSymbol) ? "USDT" : _activeMarketSymbol; } }
+
+        // v2.0.0 BargheMan JWT inspector & Settings controls
+        private TextBlock _lblJwtStatus;
+        private CheckBox _chkKbRescueEnabled;
+        private CheckBox _chkKbRescueAutoWatch;
+        private ComboBox _cmbKbHotkey;
+        private ComboBox _cmbKbDirection;
+        private ComboBox _cmbKbLayout;
+        private CheckBox _chkKbSwitchLang;
+        private ComboBox _cmbKbOutputMode;
+        private CheckBox _chkKbShowToast;
+        private bool _hasPendingKbRescue;
+        private Border _bmSmartConfirmCard;
+        private TextBlock _bmSmartSummaryText;
+        private TextBlock _bmSmartHintText;
+        private Button _bmQuickConfirmBtn;
+        private WrapPanel _bmDiscoveredBillsPanel;
+        private SmartConnectPreview _lastSmartPreview;
+        private DispatcherTimer _bmClipboardSnifferTimer;
+        private string _bmLastSniffedClip;
+        private DateTime _bmSnifferExpiresUtc;
+        public bool HasPendingKeyboardRescue { get { return _hasPendingKbRescue; } }
+        private TextBox _txtMktSearch;
+        private TextBlock _lblMktPickedCount;
+        private StackPanel _mktCatalogPanel;
+        private HashSet<string> _selectedMarketSymbols;
+        private ComboBox _cmbMktDefault;
+        private ComboBox _cmbMktUnit;
+        private ComboBox _cmbMktLiveTick;
+        private CheckBox _chkMktSparkline;
+        private CheckBox _chkMktChange24;
+        private TextBox _txtMktRotateSec;
+        private TextBox _txtBmCustomFeedUrl;
+
+        // v2.0.0 — Granular visibility & per-module refresh interval controls
+        private StackPanel _qamariStack;
+        private StackPanel _miladiStack;
+        private CheckBox _chkShowHijriDate;
+        private CheckBox _chkShowGregDate;
+        private CheckBox _chkShowOccasions;
+        private CheckBox _chkShowHdrRefresh;
+        private CheckBox _chkShowHdrKb;
+        private CheckBox _chkShowHdrPortal;
+        private CheckBox _chkShowHdrWormhole;
+        private CheckBox _chkPortalEnabled;
+        private ComboBox _cmbPortalHotkey;
+        private CheckBox _chkWormholeEnabled;
+        private TextBox _txtWormholeTimeout;
+        private TextBox _txtWormholePort;
+        private CheckBox _chkWhAllowFiles;
+        private CheckBox _chkWhAllowRemote;
+        private CheckBox _chkWhAllowMirror;
+        private CheckBox _chkWhAllowBurn;
+        private ComboBox _cmbWhMirrorQuality;
+        private TextBox _txtWhReceiveDir;
+        private ComboBox _cmbWhConnectMode;
+        private ComboBox _cmbWhTunnelRoute;
+        private ComboBox _cmbWhProxyProto;
+        private CheckBox _chkWhMeshVpn;
+        private CheckBox _chkWhWebSocket;
+        private TextBox _txtWhCustomTunnel;
+        private TextBox _txtRefMarketMins;
+        private TextBox _txtRefWeatherMins;
+        private TextBox _txtRefBmMins;
+        private TextBox _txtRefTimeIrMins;
 
         // Hero Date Card
         private Border _heroDateCard;
@@ -127,12 +233,21 @@ namespace TimeHover
         private TextBlock _lblRadiusVal;
         private CheckBox _chkAcrylic;
 
+
         // General + Weather + Holiday controls
         private CheckBox _chkShowCalendar;
         private CheckBox _chkShowUsdt;
         private CheckBox _chkShowWeather;
         private CheckBox _chkShowHoliday;
         private CheckBox _chkShowBargheMan;
+        private CheckBox _chkClipLensEnabled;
+        private CheckBox _chkClipLensCurrency;
+        private CheckBox _chkClipLensDates;
+        private CheckBox _chkShowPulse;
+        private TextBox _txtPulseInterval;
+        private CheckBox _chkTrayTelemetry;
+        private ComboBox _cmbTrayMetric;
+        private CheckBox _chkTrayOutageDot;
         private ComboBox _cmbCity;
         private ComboBox _cmbHijriOffset;
         private TextBox _txtHolidayDays;
@@ -179,6 +294,17 @@ namespace TimeHover
         public event Action TestHibernateRequested;
         public event Action<string> SendOtpRequested;
         public event Action<string, string> VerifyOtpRequested;
+        public event Action<string> ClipboardLensDismissed;
+        public event Action PulseRefreshRequested;
+        public event Action KeyboardRescueToggled;
+        public event Action PortalCaptureRequested;
+        public event Action PortalCloseAllRequested;
+        public event Action<string[]> WormholeRequested;
+        public event Action<string, string> BargheManDiagnosticsRequested;
+        public event Action<string, string, string> BargheManSmartConnectRequested;
+        public event Action<string, string, BargheManSnapshot> BargheManQuickConfirmRequested;
+        public event Action BargheManRetryRequested;
+        public event Action ActiveMarketSymbolChanged;
 
         public CalendarPopupWindow(TimeIrService timeIrService, NetworkClientFactory net, AppSettings settings)
         {
@@ -187,6 +313,7 @@ namespace TimeHover
             _settings = settings;
             _theme = ThemePalette.GetById(_settings.ThemeId);
             _themeSwatchBorders = new Dictionary<string, Border>();
+            _activeMarketSymbol = string.IsNullOrEmpty(_settings.MarketDefaultAsset) ? "USDT" : _settings.MarketDefaultAsset;
 
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -211,6 +338,20 @@ namespace TimeHover
             RefreshClockAndDates();
             RefreshHolidayPlanner();
             RebuildMonthGrid();
+
+            AllowDrop = true;
+            Drop += delegate (object s, DragEventArgs e)
+            {
+                if (!_settings.WormholeEnabled) return;
+                if (e.Data.GetDataPresent(DataFormats.FileDrop))
+                {
+                    string[] dropped = e.Data.GetData(DataFormats.FileDrop) as string[];
+                    if (dropped != null && dropped.Length > 0 && WormholeRequested != null)
+                    {
+                        WormholeRequested(dropped);
+                    }
+                }
+            };
 
             SizeChanged += delegate
             {
@@ -535,13 +676,15 @@ namespace TimeHover
             if (snapshot == null || !snapshot.HasData)
             {
                 _usdtPriceText.Text = "---";
-                _usdtSubText.Text = "در حال دریافت از صرافی‌ها...";
+                _usdtSubText.Text = "در حال دریافت...";
+                _usdtSubText.Visibility = Visibility.Visible;
                 _usdtCard.ToolTip = null;
                 return;
             }
 
             _usdtPriceText.Text = UsdtPriceService.FormatToman(snapshot.AverageToman);
-            _usdtSubText.Text = string.Format("میانگین {0} صرافی معتبر", CalendarEngine.ToPersianDigits(snapshot.Quotes.Count));
+            _usdtSubText.Text = string.Empty;
+            _usdtSubText.Visibility = Visibility.Collapsed;
 
             StringBuilder tip = new StringBuilder();
             tip.AppendLine("جزئیات قیمت لحظه‌ای تتر (تومان):");
@@ -554,6 +697,453 @@ namespace TimeHover
             _usdtCard.ToolTip = CreateStyledTooltip(tip.ToString());
         }
 
+        public void SetActivePortalsCount(int count)
+        {
+            _activePortalsCount = count;
+            if (_portalBtn != null)
+            {
+                bool active = count > 0;
+                _portalBtn.Content = active
+                    ? string.Format("⧉ پرتال ({0})", CalendarEngine.ToPersianDigits(count))
+                    : "⧉ پرتال زنده";
+                _portalBtn.Foreground = active ? CreateBrush("#34D399") : CreateBrush(_theme.TextSecondaryHex);
+                _portalBtn.BorderBrush = active ? CreateBrush("#6634D399") : CreateBrush(_theme.CardBorderHex);
+                _portalBtn.Background = active ? CreateBrush("#2210B981") : CreateBrush(_theme.ButtonBgHex);
+                string tip = active
+                    ? string.Format("پرتال زنده ({0} فعال) • کلیک چپ: پرتال جدید ({1}) | کلیک راست: بستن همه", CalendarEngine.ToPersianDigits(count), _settings.PortalHotkey ?? "Alt+P")
+                    : string.Format("برش ۶۰fps از هر تکه یا کل پنجره ({0})", _settings.PortalHotkey ?? "Alt+P");
+                _portalBtn.ToolTip = CreateStyledTooltip(tip);
+            }
+        }
+
+        public void SetKeyboardRescueState(bool autoWatchActive, string hotkeyLabel)
+        {
+            _kbRescueActive = autoWatchActive;
+            _kbRescueHotkeyLabel = string.IsNullOrEmpty(hotkeyLabel) ? "Alt+Q" : hotkeyLabel;
+            UpdateKeyboardRescueButtonVisual();
+        }
+
+        private void UpdateKeyboardRescueButtonVisual()
+        {
+            if (_kbRescueBtn == null) return;
+            if (_hasPendingKbRescue)
+            {
+                _kbRescueBtn.Content = "⌨•";
+                _kbRescueBtn.Foreground = CreateBrush("#67E8F9");
+                _kbRescueBtn.BorderBrush = CreateBrush("#CC22D3EE");
+                _kbRescueBtn.Background = CreateBrush("#3822D3EE");
+                _kbRescueBtn.ToolTip = CreateStyledTooltip("✨ متن اصلاح‌شده جدید در کادر برنامه آماده مشاهده و کپی است!");
+                return;
+            }
+            _kbRescueBtn.Content = "⌨";
+            _kbRescueBtn.Foreground = _kbRescueActive ? CreateBrush("#22D3EE") : CreateBrush(_theme.TextMutedHex);
+            _kbRescueBtn.BorderBrush = _kbRescueActive ? CreateBrush("#6622D3EE") : CreateBrush(_theme.CardBorderHex);
+            _kbRescueBtn.Background = _kbRescueActive ? CreateBrush("#2022D3EE") : CreateBrush(_theme.ButtonBgHex);
+            string tip = _kbRescueActive
+                ? string.Format("نجات‌دهنده هوشمند کیبورد فعال است ⌨\nکلید میانبر اصلاح فوری: {0}\nبرای خاموش کردن مراقبت خودکار کلیک کنید", _kbRescueHotkeyLabel)
+                : string.Format("نجات‌دهنده کیبورد (غیرفعال)\nکلید میانبر: {0}\nبرای فعال‌سازی مراقبت خودکار کلیک کنید", _kbRescueHotkeyLabel);
+            _kbRescueBtn.ToolTip = CreateStyledTooltip(tip);
+        }
+
+        public void ShowKeyboardRescueResult(KeyboardRescueResult res)
+        {
+            if (res == null || !res.Changed || _clipboardLensCard == null) return;
+            _hasPendingKbRescue = true;
+            ClipboardLensResult lensFromKb = new ClipboardLensResult
+            {
+                Kind = ClipboardLensKind.Date,
+                SourceRaw = res.OriginalText,
+                Glyph = "⌨",
+                BadgeLabel = res.ReplacedInPlace ? (res.DirectionLabel + " • جایگزین شد ✓") : res.DirectionLabel,
+                PrimaryText = res.FixedText,
+                SecondaryText = res.ReplacedInPlace
+                    ? "در کادر مبدا جایگزین شد و اینجا هم برای کپی یا بررسی آماده است"
+                    : "متن صحیح آماده است — با یک کلیک کپی کنید",
+                CopyText = res.FixedText,
+                AccentHex = "#22D3EE"
+            };
+            ApplyClipboardLensResult(lensFromKb, true);
+            UpdateKeyboardRescueButtonVisual();
+            if (IsVisible)
+            {
+                HighlightKeyboardRescueCard();
+            }
+        }
+
+        public void HighlightKeyboardRescueCard()
+        {
+            if (_clipboardLensCard != null && _clipboardLensCard.Visibility == Visibility.Visible)
+            {
+                PulseElement(_clipboardLensCard);
+            }
+            if (_hasPendingKbRescue)
+            {
+                _hasPendingKbRescue = false;
+                UpdateKeyboardRescueButtonVisual();
+            }
+        }
+
+        public void ClearPendingKeyboardRescue()
+        {
+            _hasPendingKbRescue = false;
+            UpdateKeyboardRescueButtonVisual();
+        }
+
+        public void ApplyMarketBundleSnapshot(MarketBundleSnapshot bundle)
+        {
+            _lastMarketBundle = bundle;
+            RebuildMarketTabs();
+            RenderActiveMarketAsset(false);
+        }
+
+        public void ApplyLiveMarketTick(MarketAssetSnapshot liveSnap)
+        {
+            if (liveSnap == null || !liveSnap.HasData) return;
+            if (_lastMarketBundle == null) _lastMarketBundle = new MarketBundleSnapshot();
+            _lastMarketBundle.Assets[liveSnap.Symbol] = liveSnap;
+            if (string.Equals(liveSnap.Symbol, ActiveMarketSymbol, StringComparison.OrdinalIgnoreCase))
+            {
+                RenderActiveMarketAsset(false);
+                if (_marketChartDotHalo != null)
+                {
+                    DoubleAnimation pulse = new DoubleAnimation(0.95, 0.28, TimeSpan.FromMilliseconds(550));
+                    _marketChartDotHalo.BeginAnimation(OpacityProperty, pulse);
+                }
+            }
+        }
+
+        private List<string> GetConfiguredMarketSymbols()
+        {
+            List<string> list = new List<string>();
+            string raw = string.IsNullOrWhiteSpace(_settings.MarketEnabledAssets) ? "USDT,BTC,GRAM" : _settings.MarketEnabledAssets;
+            string[] parts = raw.Split(new char[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string sym = parts[i].Trim().ToUpperInvariant();
+                if (!string.IsNullOrEmpty(sym) && !list.Contains(sym)) list.Add(sym);
+            }
+            if (list.Count == 0) { list.Add("USDT"); list.Add("BTC"); list.Add("GRAM"); }
+            return list;
+        }
+
+        private void RebuildMarketTabs()
+        {
+            if (_marketTabsPanel == null) return;
+            _marketTabsPanel.Children.Clear();
+            List<string> syms = GetConfiguredMarketSymbols();
+            if (!syms.Contains(_activeMarketSymbol)) _activeMarketSymbol = syms[0];
+
+            for (int i = 0; i < syms.Count; i++)
+            {
+                string sym = syms[i];
+                bool isSelected = string.Equals(sym, _activeMarketSymbol, StringComparison.OrdinalIgnoreCase);
+                string accent = MarketAssetsService.GetAccentHex(sym);
+
+                Border pill = new Border
+                {
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(7, 2.5, 7, 2.5),
+                    Margin = new Thickness(0, 0, 5, 0),
+                    Cursor = Cursors.Hand,
+                    BorderThickness = new Thickness(1),
+                    Background = isSelected ? CreateBrush("#24" + accent.TrimStart('#')) : CreateBrush("#0DFFFFFF"),
+                    BorderBrush = isSelected ? CreateBrush("#77" + accent.TrimStart('#')) : CreateBrush("#18FFFFFF")
+                };
+                pill.Child = new TextBlock
+                {
+                    Text = MarketAssetsService.GetGlyph(sym) + " " + MarketAssetsService.GetNameFa(sym),
+                    FontSize = 9.8,
+                    FontWeight = isSelected ? FontWeights.Bold : FontWeights.Normal,
+                    Foreground = isSelected ? CreateBrush(accent) : CreateBrush(_theme.TextMutedHex)
+                };
+                string captured = sym;
+                pill.MouseLeftButtonDown += delegate
+                {
+                    if (!string.Equals(_activeMarketSymbol, captured, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _activeMarketSymbol = captured;
+                        RebuildMarketTabs();
+                        RenderActiveMarketAsset(true);
+                        if (ActiveMarketSymbolChanged != null) ActiveMarketSymbolChanged();
+                    }
+                };
+                _marketTabsPanel.Children.Add(pill);
+            }
+        }
+
+        private void CycleMarketAsset(int step)
+        {
+            List<string> syms = GetConfiguredMarketSymbols();
+            if (syms.Count <= 1) return;
+            int idx = syms.IndexOf(_activeMarketSymbol);
+            if (idx < 0) idx = 0;
+            idx = (idx + step + syms.Count) % syms.Count;
+            _activeMarketSymbol = syms[idx];
+            RebuildMarketTabs();
+            RenderActiveMarketAsset(true);
+        }
+
+        private void RenderActiveMarketAsset(bool animate)
+        {
+            if (_usdtPriceText == null) return;
+            string sym = string.IsNullOrEmpty(_activeMarketSymbol) ? "USDT" : _activeMarketSymbol;
+            string accent = MarketAssetsService.GetAccentHex(sym);
+
+            _usdtIconGlyph.Text = MarketAssetsService.GetGlyph(sym);
+            _usdtIconGlyph.Foreground = CreateBrush(accent);
+            _usdtIconBadge.Background = CreateBrush("#22" + accent.TrimStart('#'));
+            _usdtTitleText.Text = "قیمت لحظه‌ای " + MarketAssetsService.GetNameFa(sym);
+
+            if (animate && _marketBodyGrid != null && _marketSlide != null)
+            {
+                CubicEase ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                _marketBodyGrid.Opacity = 0.25;
+                _marketSlide.X = -14;
+                _marketBodyGrid.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+                _marketSlide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            }
+
+            MarketAssetSnapshot snap = (_lastMarketBundle != null) ? _lastMarketBundle.Get(sym) : null;
+            if (snap == null || !snap.HasData)
+            {
+                _usdtPriceText.Text = "---";
+                _usdtUnitText.Text = "تومان";
+                _usdtSubText.Text = "در حال دریافت...";
+                _usdtSubText.Visibility = Visibility.Visible;
+                if (_marketUsdText != null) _marketUsdText.Visibility = Visibility.Collapsed;
+                if (_marketChangeBadge != null) _marketChangeBadge.Visibility = Visibility.Collapsed;
+                if (_marketChartCanvas != null) _marketChartCanvas.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            string unitMode = _settings.MarketDisplayUnit ?? "Both";
+            bool showUsdOnly = string.Equals(unitMode, "Usd", StringComparison.OrdinalIgnoreCase) && sym != "USDT";
+            bool showTomanOnly = string.Equals(unitMode, "Toman", StringComparison.OrdinalIgnoreCase);
+
+            _usdtPriceText.Foreground = CreateBrush(accent);
+            if (showUsdOnly || snap.PriceToman <= 0)
+            {
+                _usdtPriceText.Text = MarketAssetsService.FormatUsdSmart(snap.PriceUsd);
+                _usdtUnitText.Text = "دلار";
+                if (_marketUsdText != null) _marketUsdText.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                _usdtPriceText.Text = UsdtPriceService.FormatToman(snap.PriceToman);
+                _usdtUnitText.Text = "تومان";
+                if (_marketUsdText != null)
+                {
+                    if (!showTomanOnly && sym != "USDT" && snap.PriceUsd > 0)
+                    {
+                        _marketUsdText.Text = MarketAssetsService.FormatUsdSmart(snap.PriceUsd);
+                        _marketUsdText.Visibility = Visibility.Visible;
+                    }
+                    else
+                    {
+                        _marketUsdText.Visibility = Visibility.Collapsed;
+                    }
+                }
+            }
+
+            _usdtSubText.Text = string.Empty;
+            _usdtSubText.Visibility = Visibility.Collapsed;
+
+            if (_marketChangeBadge != null && _marketChangeText != null)
+            {
+                if (_settings.MarketShowChange24h && snap.HasChange24h)
+                {
+                    bool up = (snap.Change24hPct >= 0);
+                    string arrow = up ? "▲" : "▼";
+                    string pct = CalendarEngine.ToPersianDigits(Math.Abs(snap.Change24hPct).ToString("0.00", CultureInfo.InvariantCulture));
+                    _marketChangeText.Text = string.Format("{0}{1}٪ {2}", up ? "+" : "-", pct, arrow);
+                    _marketChangeText.Foreground = CreateBrush(up ? "#34D399" : "#FB7185");
+                    _marketChangeBadge.Background = CreateBrush(up ? "#1E10B981" : "#1EF43F5E");
+                    _marketChangeBadge.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    _marketChangeBadge.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            if (_marketChartCanvas != null && _marketSparkLine != null)
+            {
+                if (_settings.MarketShowSparkline && snap.Sparkline != null && snap.Sparkline.Count >= 2)
+                {
+                    PointCollection linePts = new PointCollection();
+                    PointCollection areaPts = new PointCollection();
+                    double minV = snap.Sparkline[0], maxV = snap.Sparkline[0];
+                    for (int i = 1; i < snap.Sparkline.Count; i++)
+                    {
+                        if (snap.Sparkline[i] < minV) minV = snap.Sparkline[i];
+                        if (snap.Sparkline[i] > maxV) maxV = snap.Sparkline[i];
+                    }
+                    double span = maxV - minV;
+                    bool flat = (span < 0.0000001);
+                    if (flat) span = 1.0;
+                    double w = 104.0, h = 30.0;
+                    double padTop = 4.0, padBot = 4.0, usableH = h - padTop - padBot;
+                    double lastX = 0, lastY = h / 2.0;
+                    areaPts.Add(new Point(0, h));
+                    for (int i = 0; i < snap.Sparkline.Count; i++)
+                    {
+                        double x = (snap.Sparkline.Count == 1) ? 0 : (w * i / (snap.Sparkline.Count - 1));
+                        double y = flat ? (h / 2.0) : (padTop + usableH - ((snap.Sparkline[i] - minV) / span) * usableH);
+                        linePts.Add(new Point(x, y));
+                        areaPts.Add(new Point(x, y));
+                        lastX = x; lastY = y;
+                    }
+                    areaPts.Add(new Point(lastX, h));
+
+                    string strokeHex = accent;
+                    if (snap.HasChange24h)
+                    {
+                        strokeHex = (snap.Change24hPct >= 0) ? "#34D399" : "#FB7185";
+                    }
+                    string bareHex = strokeHex.TrimStart('#');
+
+                    if (_marketChartBaseline != null)
+                    {
+                        double firstY = linePts[0].Y;
+                        _marketChartBaseline.Y1 = firstY;
+                        _marketChartBaseline.Y2 = firstY;
+                        _marketChartBaseline.Stroke = CreateBrush("#33" + bareHex);
+                    }
+                    if (_marketChartArea != null)
+                    {
+                        _marketChartArea.Points = areaPts;
+                        LinearGradientBrush grad = new LinearGradientBrush();
+                        grad.StartPoint = new Point(0, 0);
+                        grad.EndPoint = new Point(0, 1);
+                        grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#4A" + bareHex), 0.0));
+                        grad.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#00" + bareHex), 1.0));
+                        _marketChartArea.Fill = grad;
+                    }
+                    _marketSparkLine.Points = linePts;
+                    _marketSparkLine.Stroke = CreateBrush(strokeHex);
+                    if (_marketChartDotHalo != null && _marketChartDot != null)
+                    {
+                        _marketChartDotHalo.Fill = CreateBrush("#55" + bareHex);
+                        _marketChartDot.Fill = CreateBrush(strokeHex);
+                        Canvas.SetLeft(_marketChartDotHalo, lastX - 5.0);
+                        Canvas.SetTop(_marketChartDotHalo, lastY - 5.0);
+                        Canvas.SetLeft(_marketChartDot, lastX - 2.5);
+                        Canvas.SetTop(_marketChartDot, lastY - 2.5);
+                    }
+                    _marketChartCanvas.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    _marketChartCanvas.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            StringBuilder tip = new StringBuilder();
+            tip.AppendFormat("جزئیات منابع لحظه‌ای {0}:", snap.NameFa);
+            tip.AppendLine();
+            for (int i = 0; i < snap.Quotes.Count; i++)
+            {
+                AssetSourceQuote q = snap.Quotes[i];
+                if (sym == "USDT")
+                {
+                    tip.AppendFormat("• {0}: {1} تومان", q.SourceName, UsdtPriceService.FormatToman(q.PriceToman));
+                }
+                else
+                {
+                    tip.AppendFormat("• {0}: {1}", q.SourceName, MarketAssetsService.FormatUsdSmart(q.PriceUsd));
+                    if (q.PriceToman > 0) tip.AppendFormat(" ({0} ت)", UsdtPriceService.FormatToman(q.PriceToman));
+                }
+                if (i < snap.Quotes.Count - 1) tip.AppendLine();
+            }
+            _usdtCard.ToolTip = CreateStyledTooltip(tip.ToString());
+        }
+
+        public void ApplyClipboardLensResult(ClipboardLensResult res)
+        {
+            ApplyClipboardLensResult(res, false);
+        }
+
+        public void ApplyClipboardLensResult(ClipboardLensResult res, bool forceShowForKbRescue)
+        {
+            _lastClipResult = res;
+            if (_clipboardLensCard == null) return;
+            if (res == null || (!forceShowForKbRescue && !_settings.ClipboardLensEnabled))
+            {
+                _clipboardLensCard.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            _clipGlyphText.Text = res.Glyph ?? "✨";
+            _clipBadgeText.Text = res.BadgeLabel ?? "لنز کلیپ‌بورد";
+            _clipPrimaryText.Text = res.PrimaryText ?? string.Empty;
+            _clipSecondaryText.Text = res.SecondaryText ?? string.Empty;
+            _clipCopyBtn.Content = "کپی";
+            _clipboardLensCard.BorderBrush = CreateBrush(string.IsNullOrEmpty(res.AccentHex) ? _theme.AccentHex : res.AccentHex);
+            _clipboardLensCard.Visibility = Visibility.Visible;
+        }
+
+        public void ApplyConnectionPulseSnapshot(ConnectionPulseSnapshot snap)
+        {
+            _lastPulseSnap = snap;
+            if (_pulsePill == null) return;
+            if (!_settings.ShowConnectionPulse)
+            {
+                _pulsePill.Visibility = Visibility.Collapsed;
+                return;
+            }
+            _pulsePill.Visibility = Visibility.Visible;
+
+            if (snap == null || snap.Health == PulseHealth.Unknown)
+            {
+                _pulseDot.Fill = CreateBrush("#94A3B8");
+                _pulseText.Text = "...";
+                _pulsePill.ToolTip = CreateStyledTooltip("در حال بررسی سلامت اتصال داخلی و تونل v2rayN...");
+                return;
+            }
+
+            _pulseDot.Fill = CreateBrush(snap.StatusColorHex);
+            if (snap.Health == PulseHealth.BothHealthy)
+            {
+                string country = string.IsNullOrEmpty(snap.ExitCountryCode) ? string.Empty : (snap.ExitCountryCode + " ");
+                _pulseText.Text = string.Format("{0}ms", CalendarEngine.ToPersianDigits(snap.TunnelMs > 0 ? snap.TunnelMs : snap.DirectIranMs));
+                if (!string.IsNullOrEmpty(country)) _pulseText.Text = country + _pulseText.Text;
+            }
+            else if (snap.Health == PulseHealth.IranOnlyTunnelDown)
+            {
+                _pulseText.Text = "تونل ✗";
+            }
+            else if (snap.Health == PulseHealth.TunnelOnlyIranDown)
+            {
+                _pulseText.Text = "تونل ✓";
+            }
+            else
+            {
+                _pulseText.Text = "آفلاین";
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("رادار سلامت اتصال: " + snap.StatusLabelFa);
+            sb.AppendFormat("• شبکه داخلی (مستقیم): {0}", snap.DirectIranOk ? (CalendarEngine.ToPersianDigits(snap.DirectIranMs) + " ms ✓") : "عدم پاسخ ✗");
+            sb.AppendLine();
+            string tunName = snap.CheckedViaProxy ? "تونل v2rayN" : "اینترنت جهانی";
+            if (snap.CheckedViaProxy && !snap.ProxyPortOpen)
+            {
+                sb.AppendFormat("• {0}: پورت محلی بسته است ✗", tunName);
+            }
+            else
+            {
+                sb.AppendFormat("• {0}: {1}", tunName, snap.TunnelOk ? (CalendarEngine.ToPersianDigits(snap.TunnelMs) + " ms ✓") : "عدم پاسخ ✗");
+            }
+            if (!string.IsNullOrEmpty(snap.ExitCountryCode))
+            {
+                sb.AppendLine();
+                sb.AppendFormat("• موقعیت خروجی: {0}{1}", snap.ExitCountryCode, string.IsNullOrEmpty(snap.ExitIp) ? string.Empty : (" (" + snap.ExitIp + ")"));
+            }
+            sb.AppendLine();
+            sb.Append("برای تست مجدد کلیک کنید");
+            _pulsePill.ToolTip = CreateStyledTooltip(sb.ToString());
+        }
+
         public void ApplyBargheManSnapshot(BargheManSnapshot snapshot)
         {
             _lastBargheManSnap = snapshot;
@@ -563,60 +1153,156 @@ namespace TimeHover
             {
                 _bargheManStatusText.Text = "تنظیم نشده";
                 _bargheManStatusText.Foreground = CreateBrush(_theme.TextMutedHex);
-                Button setupBtn = CreateLinkButton("تنظیم شناسه قبض و ورود پیامکی برق من  ←");
-                setupBtn.Click += delegate { SetSettingsMode(true); SwitchSettingsTab(2); };
+                Button setupBtn = CreateLinkButton("⚡ اتصال هوشمند تک‌کلیک برق من  ←");
+                setupBtn.Click += delegate
+                {
+                    SetSettingsMode(true);
+                    SwitchSettingsTab(2);
+                    TriggerBargheManSmartConnect(false);
+                };
                 _bargheManBodyPanel.Children.Add(setupBtn);
                 return;
             }
+
+            DateTime iranNow = _timeIrService.GetCurrentIranTime();
 
             if (snapshot.State == BargheManState.AuthError)
             {
                 _bargheManStatusText.Text = "توکن منقضی شده";
                 _bargheManStatusText.Foreground = CreateBrush("#F87171");
-                Button fixBtn = CreateLinkButton("تمدید سریع با کد پیامکی (OTP)  ←");
-                fixBtn.Click += delegate { SetSettingsMode(true); SwitchSettingsTab(2); };
+                Button fixBtn = CreateLinkButton("⚡ تمدید هوشمند تک‌کلیک برق من  ←");
+                fixBtn.Click += delegate
+                {
+                    SetSettingsMode(true);
+                    SwitchSettingsTab(2);
+                    TriggerBargheManSmartConnect(true);
+                };
                 _bargheManBodyPanel.Children.Add(fixBtn);
+                if (snapshot.IsFromOfflineCache && snapshot.Outages != null && snapshot.Outages.Count > 0)
+                {
+                    RenderBargheManOutageList(snapshot, iranNow, true);
+                }
                 return;
             }
 
             if (snapshot.State == BargheManState.NetworkError)
             {
-                _bargheManStatusText.Text = "خطا در ارتباط با سامانه";
+                _bargheManStatusText.Text = string.IsNullOrEmpty(snapshot.Message) ? "خطا در ارتباط با سامانه" : snapshot.Message;
                 _bargheManStatusText.Foreground = CreateBrush("#F59E0B");
+
+                StackPanel actionRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 2) };
+                Button retryBtn = CreateSmallPillButton("🔄 تلاش مجدد");
+                retryBtn.Click += delegate { if (BargheManRetryRequested != null) BargheManRetryRequested(); };
+                actionRow.Children.Add(retryBtn);
+
+                if (snapshot.NeedsVerifyUser)
+                {
+                    Button verifyBtn = CreateSmallPillButton("تکمیل احراز هویت ↗");
+                    verifyBtn.Margin = new Thickness(6, 0, 0, 0);
+                    verifyBtn.Click += delegate
+                    {
+                        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://bargheman.com/profile/verify-user") { UseShellExecute = true }); }
+                        catch { }
+                    };
+                    actionRow.Children.Add(verifyBtn);
+                }
+                _bargheManBodyPanel.Children.Add(actionRow);
+
+                if (snapshot.IsFromOfflineCache && snapshot.Outages != null && snapshot.Outages.Count > 0)
+                {
+                    RenderBargheManOutageList(snapshot, iranNow, true);
+                }
                 return;
             }
 
             if (snapshot.Outages == null || snapshot.Outages.Count == 0)
             {
-                _bargheManStatusText.Text = "خاموشی برنامه‌ریزی‌شده‌ای ثبت نشده";
+                string syncNote = (snapshot.LastUpdatedUtc > DateTime.MinValue)
+                    ? string.Format("  •  بروزرسانی {0}", CalendarEngine.ToPersianDigits(snapshot.LastUpdatedUtc.AddHours(3.5).ToString("HH:mm", CultureInfo.InvariantCulture)))
+                    : string.Empty;
+                _bargheManStatusText.Text = "✓ بدون خاموشی برنامه‌ریزی‌شده تا ۵ روز آینده" + syncNote;
                 _bargheManStatusText.Foreground = CreateBrush(_theme.AccentHex);
+                if (snapshot.TokenExpiringSoon)
+                {
+                    Button soonBtn = CreateLinkButton("⏳ اعتبار توکن کمتر از ۲۴ ساعت — تمدید هوشمند  ←");
+                    soonBtn.Click += delegate { SetSettingsMode(true); SwitchSettingsTab(2); TriggerBargheManSmartConnect(true); };
+                    _bargheManBodyPanel.Children.Add(soonBtn);
+                }
                 return;
             }
 
-            DateTime iranToday = _timeIrService.GetCurrentIranTime();
-            _bargheManStatusText.Text = string.Format("{0} نوبت خاموشی پیش‌رو", CalendarEngine.ToPersianDigits(snapshot.Outages.Count));
-            _bargheManStatusText.Foreground = CreateBrush("#F59E0B");
-
+            bool anyActiveNow = false;
             for (int i = 0; i < snapshot.Outages.Count; i++)
             {
+                if (snapshot.Outages[i].IsHappeningNow(iranNow)) { anyActiveNow = true; break; }
+            }
+
+            _bargheManStatusText.Text = anyActiveNow
+                ? "🔴 خاموشی در حال انجام است!"
+                : string.Format("{0} نوبت خاموشی پیش‌رو", CalendarEngine.ToPersianDigits(snapshot.Outages.Count));
+            _bargheManStatusText.Foreground = CreateBrush(anyActiveNow ? "#F87171" : "#F59E0B");
+
+            RenderBargheManOutageList(snapshot, iranNow, false);
+
+            if (snapshot.TokenExpiringSoon)
+            {
+                Button soonBtn = CreateLinkButton("⏳ اعتبار توکن کمتر از ۲۴ ساعت — تمدید هوشمند  ←");
+                soonBtn.Click += delegate { SetSettingsMode(true); SwitchSettingsTab(2); TriggerBargheManSmartConnect(true); };
+                _bargheManBodyPanel.Children.Add(soonBtn);
+            }
+        }
+
+        private void RenderBargheManOutageList(BargheManSnapshot snapshot, DateTime iranNow, bool isOffline)
+        {
+            if (isOffline)
+            {
+                string ts = (snapshot.LastUpdatedUtc > DateTime.MinValue)
+                    ? CalendarEngine.ToPersianDigits(snapshot.LastUpdatedUtc.AddHours(3.5).ToString("HH:mm", CultureInfo.InvariantCulture))
+                    : "نامشخص";
+                _bargheManBodyPanel.Children.Add(new TextBlock
+                {
+                    Text = string.Format("📦 نمایش آخرین برنامه ذخیره‌شده (آفلاین • ساعت {0}):", ts),
+                    FontSize = 9.8,
+                    Foreground = CreateBrush(_theme.TextMutedHex),
+                    Margin = new Thickness(0, 4, 0, 0)
+                });
+            }
+
+            int maxShow = Math.Min(snapshot.Outages.Count, 5);
+            for (int i = 0; i < maxShow; i++)
+            {
                 OutageItem item = snapshot.Outages[i];
+                bool activeNow = item.IsHappeningNow(iranNow);
                 Border pill = new Border
                 {
                     CornerRadius = new CornerRadius(10),
-                    Background = CreateBrush(_theme.IsLight ? "#18F59E0B" : "#1AF59E0B"),
-                    BorderBrush = CreateBrush("#38F59E0B"),
+                    Background = CreateBrush(activeNow ? "#26EF4444" : (_theme.IsLight ? "#18F59E0B" : "#1AF59E0B")),
+                    BorderBrush = CreateBrush(activeNow ? "#66EF4444" : "#38F59E0B"),
                     BorderThickness = new Thickness(1),
                     Padding = new Thickness(11, 7, 11, 7),
                     Margin = new Thickness(0, 7, 0, 0)
                 };
 
                 StackPanel sp = new StackPanel();
+                string countdown = item.GetLiveCountdownFa(iranNow);
+                if (!string.IsNullOrEmpty(countdown) && i == 0)
+                {
+                    sp.Children.Add(new TextBlock
+                    {
+                        Text = countdown,
+                        FontSize = 10.2,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = CreateBrush(activeNow ? "#FCA5A5" : "#38BDF8"),
+                        Margin = new Thickness(0, 0, 0, 2)
+                    });
+                }
+
                 sp.Children.Add(new TextBlock
                 {
-                    Text = item.GetFriendlyScheduleLine(iranToday),
+                    Text = item.GetFriendlyScheduleLine(iranNow),
                     FontSize = 11.3,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = CreateBrush(_theme.IsLight ? "#92400E" : "#FDE68A"),
+                    Foreground = CreateBrush(activeNow ? "#FEE2E2" : (_theme.IsLight ? "#92400E" : "#FDE68A")),
                     TextWrapping = TextWrapping.Wrap
                 });
 
@@ -630,6 +1316,11 @@ namespace TimeHover
                         TextTrimming = TextTrimming.CharacterEllipsis,
                         Margin = new Thickness(0, 2, 0, 0)
                     });
+                }
+
+                if (!string.IsNullOrEmpty(item.Address))
+                {
+                    pill.ToolTip = CreateStyledTooltip("آدرس: " + item.Address);
                 }
 
                 pill.Child = sp;
@@ -737,12 +1428,15 @@ namespace TimeHover
             Left = targetLeft;
             Top = targetTop;
 
+            BeginAnimation(OpacityProperty, null);
             if (!IsVisible)
             {
                 Opacity = 0;
                 _rootSlide.Y = 12;
                 _rootScale.ScaleX = 0.96;
                 _rootScale.ScaleY = 0.96;
+                Topmost = false;
+                Topmost = true;
                 Show();
                 Dispatcher.BeginInvoke(new Action(delegate { ClampWindowInsideWorkArea(); }), DispatcherPriority.Loaded);
             }
@@ -909,6 +1603,7 @@ namespace TimeHover
             _txtMobile.Text = _settings.BargheManMobile ?? string.Empty;
             _chkAutoOtp.IsChecked = _settings.BargheManAutoOtp;
             _txtToken.Text = _settings.BargheManToken ?? string.Empty;
+            if (_txtBmCustomFeedUrl != null) _txtBmCustomFeedUrl.Text = _settings.BargheManCustomFeedUrl ?? string.Empty;
             _lblOtpStatus.Visibility = Visibility.Collapsed;
 
             _chkAlertsEnabled.IsChecked = _settings.OutageAlertsEnabled;
@@ -931,6 +1626,98 @@ namespace TimeHover
             _sldRadius.Value = _settings.CornerRadius;
             _chkAcrylic.IsChecked = _settings.EnableAcrylic;
 
+            _chkClipLensEnabled.IsChecked = _settings.ClipboardLensEnabled;
+            _chkClipLensCurrency.IsChecked = _settings.ClipboardLensCurrency;
+            _chkClipLensDates.IsChecked = _settings.ClipboardLensDates;
+            _chkShowPulse.IsChecked = _settings.ShowConnectionPulse;
+            _txtPulseInterval.Text = _settings.PulseIntervalSeconds.ToString(CultureInfo.InvariantCulture);
+
+
+            _chkTrayTelemetry.IsChecked = _settings.TrayTelemetryEnabled;
+            if (string.Equals(_settings.TrayTelemetryMetric, "Pulse", StringComparison.OrdinalIgnoreCase)) _cmbTrayMetric.SelectedIndex = 1;
+            else if (string.Equals(_settings.TrayTelemetryMetric, "Off", StringComparison.OrdinalIgnoreCase)) _cmbTrayMetric.SelectedIndex = 2;
+            else _cmbTrayMetric.SelectedIndex = 0;
+            _chkTrayOutageDot.IsChecked = _settings.TrayOutageDotEnabled;
+            UpdateJwtStatusBadge();
+
+            _chkKbRescueEnabled.IsChecked = _settings.KeyboardRescueEnabled;
+            _chkKbRescueAutoWatch.IsChecked = _settings.KeyboardRescueAutoWatch;
+            _chkKbSwitchLang.IsChecked = _settings.KeyboardRescueSwitchLayout;
+            for (int i = 0; i < _cmbKbHotkey.Items.Count; i++)
+                if (string.Equals(_cmbKbHotkey.Items[i].ToString(), _settings.KeyboardRescueHotkey, StringComparison.OrdinalIgnoreCase)) { _cmbKbHotkey.SelectedIndex = i; break; }
+            if (_cmbKbHotkey.SelectedIndex < 0) _cmbKbHotkey.SelectedIndex = 0;
+            _cmbKbDirection.SelectedIndex = string.Equals(_settings.KeyboardRescueDirection, "EnToFa", StringComparison.OrdinalIgnoreCase) ? 1 : (string.Equals(_settings.KeyboardRescueDirection, "FaToEn", StringComparison.OrdinalIgnoreCase) ? 2 : 0);
+            _cmbKbLayout.SelectedIndex = string.Equals(_settings.KeyboardRescueLayout, "Legacy", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            string kbMode = KeyboardRescueService.NormalizeOutputMode(_settings.KeyboardRescueOutputMode);
+            _cmbKbOutputMode.SelectedIndex = (kbMode == "InPlace") ? 1 : (kbMode == "AppCard" ? 2 : 0);
+            _chkKbShowToast.IsChecked = _settings.KeyboardRescueShowToast;
+
+            List<string> enabledSyms = GetConfiguredMarketSymbols();
+            _selectedMarketSymbols = new HashSet<string>(enabledSyms, StringComparer.OrdinalIgnoreCase);
+            if (_txtMktSearch != null) _txtMktSearch.Text = string.Empty;
+            RebuildMarketCatalogChecklist(string.Empty);
+            RebuildMarketDefaultCombo(_settings.MarketDefaultAsset);
+            _cmbMktUnit.SelectedIndex = string.Equals(_settings.MarketDisplayUnit, "Toman", StringComparison.OrdinalIgnoreCase) ? 1 : (string.Equals(_settings.MarketDisplayUnit, "Usd", StringComparison.OrdinalIgnoreCase) ? 2 : 0);
+            if (_cmbMktLiveTick != null)
+            {
+                int lt = _settings.MarketLiveTickSeconds;
+                _cmbMktLiveTick.SelectedIndex = (lt == 1) ? 1 : (lt == 3 ? 2 : (lt == 5 ? 3 : (lt == 10 ? 4 : (lt >= 15 ? 5 : 0))));
+            }
+            _chkMktSparkline.IsChecked = _settings.MarketShowSparkline;
+            _chkMktChange24.IsChecked = _settings.MarketShowChange24h;
+            _txtMktRotateSec.Text = _settings.MarketAutoRotateSeconds.ToString(CultureInfo.InvariantCulture);
+            _chkShowHijriDate.IsChecked = _settings.ShowHijriDate;
+            _chkShowGregDate.IsChecked = _settings.ShowGregorianDate;
+            _chkShowOccasions.IsChecked = _settings.ShowOccasions;
+            _chkShowHdrRefresh.IsChecked = _settings.ShowHeaderRefreshBtn;
+            _chkShowHdrKb.IsChecked = _settings.ShowHeaderKbRescueBtn;
+            _chkShowHdrPortal.IsChecked = _settings.ShowHeaderPortalBtn;
+            _chkShowHdrWormhole.IsChecked = _settings.ShowHeaderWormholeBtn;
+            _chkPortalEnabled.IsChecked = _settings.PortalEnabled;
+            for (int i = 0; i < _cmbPortalHotkey.Items.Count; i++)
+            {
+                if (string.Equals(_cmbPortalHotkey.Items[i].ToString(), _settings.PortalHotkey, StringComparison.OrdinalIgnoreCase)) { _cmbPortalHotkey.SelectedIndex = i; break; }
+            }
+            if (_cmbPortalHotkey.SelectedIndex < 0) _cmbPortalHotkey.SelectedIndex = 0;
+            _chkWormholeEnabled.IsChecked = _settings.WormholeEnabled;
+            _txtWormholeTimeout.Text = _settings.WormholeTimeoutMinutes.ToString(CultureInfo.InvariantCulture);
+            _txtWormholePort.Text = _settings.WormholePort.ToString(CultureInfo.InvariantCulture);
+            _chkWhAllowFiles.IsChecked = _settings.WormholeAllowFiles;
+            _chkWhAllowRemote.IsChecked = _settings.WormholeAllowRemote;
+            _chkWhAllowMirror.IsChecked = _settings.WormholeAllowMirror;
+            _chkWhAllowBurn.IsChecked = _settings.WormholeAllowBurnVault;
+            if (string.Equals(_settings.WormholeMirrorQuality, "Fast", StringComparison.OrdinalIgnoreCase)) _cmbWhMirrorQuality.SelectedIndex = 0;
+            else if (string.Equals(_settings.WormholeMirrorQuality, "High", StringComparison.OrdinalIgnoreCase)) _cmbWhMirrorQuality.SelectedIndex = 2;
+            else if (string.Equals(_settings.WormholeMirrorQuality, "Ultra", StringComparison.OrdinalIgnoreCase)) _cmbWhMirrorQuality.SelectedIndex = 3;
+            else _cmbWhMirrorQuality.SelectedIndex = 1;
+            _txtWhReceiveDir.Text = _settings.WormholeReceiveDir ?? string.Empty;
+
+            string cm = (_settings.WormholeConnectMode ?? "Auto").Trim();
+            if (string.Equals(cm, "LanDirect", StringComparison.OrdinalIgnoreCase)) _cmbWhConnectMode.SelectedIndex = 1;
+            else if (string.Equals(cm, "Pinggy", StringComparison.OrdinalIgnoreCase)) _cmbWhConnectMode.SelectedIndex = 2;
+            else if (string.Equals(cm, "LocalhostRun", StringComparison.OrdinalIgnoreCase)) _cmbWhConnectMode.SelectedIndex = 3;
+            else if (string.Equals(cm, "Cloudflared", StringComparison.OrdinalIgnoreCase)) _cmbWhConnectMode.SelectedIndex = 4;
+            else if (string.Equals(cm, "Custom", StringComparison.OrdinalIgnoreCase)) _cmbWhConnectMode.SelectedIndex = 5;
+            else _cmbWhConnectMode.SelectedIndex = 0;
+
+            string tr = (_settings.WormholeTunnelRoute ?? "Auto").Trim();
+            if (string.Equals(tr, "ProxyOnly", StringComparison.OrdinalIgnoreCase)) _cmbWhTunnelRoute.SelectedIndex = 1;
+            else if (string.Equals(tr, "DirectOnly", StringComparison.OrdinalIgnoreCase)) _cmbWhTunnelRoute.SelectedIndex = 2;
+            else _cmbWhTunnelRoute.SelectedIndex = 0;
+
+            string pp = (_settings.WormholeProxyProtocol ?? "Auto").Trim();
+            if (string.Equals(pp, "Socks5", StringComparison.OrdinalIgnoreCase)) _cmbWhProxyProto.SelectedIndex = 1;
+            else if (string.Equals(pp, "HttpConnect", StringComparison.OrdinalIgnoreCase)) _cmbWhProxyProto.SelectedIndex = 2;
+            else _cmbWhProxyProto.SelectedIndex = 0;
+
+            _chkWhMeshVpn.IsChecked = _settings.WormholeIncludeMeshVpn;
+            _chkWhWebSocket.IsChecked = _settings.WormholeUseWebSocket;
+            _txtWhCustomTunnel.Text = _settings.WormholeCustomTunnelCmd ?? string.Empty;
+            _txtRefMarketMins.Text = _settings.RefreshIntervalMarketMinutes.ToString(CultureInfo.InvariantCulture);
+            _txtRefWeatherMins.Text = _settings.RefreshIntervalWeatherMinutes.ToString(CultureInfo.InvariantCulture);
+            _txtRefBmMins.Text = _settings.RefreshIntervalBargheManMinutes.ToString(CultureInfo.InvariantCulture);
+            _txtRefTimeIrMins.Text = _settings.RefreshIntervalTimeIrMinutes.ToString(CultureInfo.InvariantCulture);
+
             for (int i = 0; i < _cmbFont.Items.Count; i++)
             {
                 if (string.Equals(_cmbFont.Items[i].ToString(), _settings.FontFamilyName, StringComparison.OrdinalIgnoreCase))
@@ -946,7 +1733,12 @@ namespace TimeHover
 
         private void ApplyAppearanceLive()
         {
-            _theme = ThemePalette.GetById(_settings.ThemeId);
+            ApplyAppearanceWithOverride(_settings.ThemeId, _settings.BackgroundOpacity);
+        }
+
+        private void ApplyAppearanceWithOverride(string themeId, double opacity)
+        {
+            _theme = ThemePalette.GetById(themeId);
             FontFamily = new FontFamily((string.IsNullOrEmpty(_settings.FontFamilyName) ? "Vazirmatn" : _settings.FontFamilyName) + ", Segoe UI, Tahoma");
 
             _uiZoomTransform.ScaleX = _settings.UiScale;
@@ -954,13 +1746,13 @@ namespace TimeHover
 
             _rootCard.CornerRadius = new CornerRadius(_settings.CornerRadius);
             _rootCard.Background = new LinearGradientBrush(
-                ThemePalette.WithOpacity(_theme.BgTopHex, _settings.BackgroundOpacity),
-                ThemePalette.WithOpacity(_theme.BgBottomHex, Math.Min(1.0, _settings.BackgroundOpacity + 0.03)),
+                ThemePalette.WithOpacity(_theme.BgTopHex, opacity),
+                ThemePalette.WithOpacity(_theme.BgBottomHex, Math.Min(1.0, opacity + 0.03)),
                 new Point(0, 0),
                 new Point(1, 1));
             _rootCard.BorderBrush = CreateBrush(_theme.RootBorderHex);
 
-            WindowBlurHelper.SetAcrylicBlur(this, _settings.EnableAcrylic, _theme.GetAcrylicAbgr(_settings.BackgroundOpacity));
+            WindowBlurHelper.SetAcrylicBlur(this, _settings.EnableAcrylic, _theme.GetAcrylicAbgr(opacity));
 
             _clockMainText.Foreground = CreateBrush(_theme.TextPrimaryHex);
             _clockSecText.Foreground = CreateBrush(_theme.TextMutedHex);
@@ -999,6 +1791,23 @@ namespace TimeHover
             _monthTitleText.Foreground = CreateBrush(_theme.TextPrimaryHex);
             _monthSpanText.Foreground = CreateBrush(_theme.TextMutedHex);
 
+            if (_quickToolsDock != null) StyleGlassCard(_quickToolsDock);
+            if (_kbRescueBtn != null) StyleQuickToolPillButton(_kbRescueBtn);
+            if (_portalBtn != null) { StyleQuickToolPillButton(_portalBtn); SetActivePortalsCount(_activePortalsCount); }
+            if (_wormholeBtn != null) StyleQuickToolPillButton(_wormholeBtn);
+            if (_pulsePill != null)
+            {
+                _pulsePill.Background = CreateBrush(_theme.ButtonBgHex);
+                _pulsePill.BorderBrush = CreateBrush(_theme.CardBorderHex);
+                _pulseText.Foreground = CreateBrush(_theme.TextSecondaryHex);
+            }
+            if (_clipboardLensCard != null)
+            {
+                _clipboardLensCard.Background = CreateBrush(_theme.CardBgHex);
+                _clipPrimaryText.Foreground = CreateBrush(_theme.TextPrimaryHex);
+                _clipSecondaryText.Foreground = CreateBrush(_theme.TextMutedHex);
+            }
+
             UpdateSwatchHighlights();
             UpdateSettingsScrollHeight();
             if (IsVisible) Dispatcher.BeginInvoke(new Action(delegate { ClampWindowInsideWorkArea(); }), DispatcherPriority.Loaded);
@@ -1027,6 +1836,21 @@ namespace TimeHover
             _bargheManCard.Visibility = _settings.ShowBargheMan ? Visibility.Visible : Visibility.Collapsed;
             _calendarContainer.Visibility = _settings.ShowMonthlyCalendar ? Visibility.Visible : Visibility.Collapsed;
             if (!_settings.ShowHolidayPlanner) _holidayCard.Visibility = Visibility.Collapsed;
+            if (_pulsePill != null) _pulsePill.Visibility = _settings.ShowConnectionPulse ? Visibility.Visible : Visibility.Collapsed;
+            if (_clipboardLensCard != null && !_settings.ClipboardLensEnabled) _clipboardLensCard.Visibility = Visibility.Collapsed;
+            if (_refreshBtn != null) _refreshBtn.Visibility = _settings.ShowHeaderRefreshBtn ? Visibility.Visible : Visibility.Collapsed;
+            bool showKb = _settings.KeyboardRescueEnabled && _settings.ShowHeaderKbRescueBtn;
+            bool showPortal = _settings.PortalEnabled && _settings.ShowHeaderPortalBtn;
+            bool showWormhole = _settings.WormholeEnabled && _settings.ShowHeaderWormholeBtn;
+            if (_kbRescueBtn != null) _kbRescueBtn.Visibility = showKb ? Visibility.Visible : Visibility.Collapsed;
+            if (_portalBtn != null) _portalBtn.Visibility = showPortal ? Visibility.Visible : Visibility.Collapsed;
+            if (_wormholeBtn != null) _wormholeBtn.Visibility = showWormhole ? Visibility.Visible : Visibility.Collapsed;
+            if (_quickToolsDock != null) _quickToolsDock.Visibility = (showKb || showPortal || showWormhole) ? Visibility.Visible : Visibility.Collapsed;
+            if (_qamariStack != null) _qamariStack.Visibility = _settings.ShowHijriDate ? Visibility.Visible : Visibility.Collapsed;
+            if (_miladiStack != null) _miladiStack.Visibility = _settings.ShowGregorianDate ? Visibility.Visible : Visibility.Collapsed;
+            if (_heroVDivider != null) _heroVDivider.Visibility = (_settings.ShowHijriDate && _settings.ShowGregorianDate) ? Visibility.Visible : Visibility.Collapsed;
+            if (_heroDivider != null) _heroDivider.Visibility = (_settings.ShowHijriDate || _settings.ShowGregorianDate) ? Visibility.Visible : Visibility.Collapsed;
+            if (_occasionsBorder != null && !_settings.ShowOccasions) _occasionsBorder.Visibility = Visibility.Collapsed;
         }
 
         private void BuildVisualTree()
@@ -1073,7 +1897,9 @@ namespace TimeHover
         {
             StackPanel stack = new StackPanel();
             stack.Children.Add(BuildHeaderZone());
+            stack.Children.Add(BuildQuickToolsDock());
             stack.Children.Add(BuildHeroDateCard());
+            stack.Children.Add(BuildClipboardLensCard());
             stack.Children.Add(BuildWeatherAqiStrip());
             stack.Children.Add(BuildHolidayOpportunityCard());
             stack.Children.Add(BuildOccasionsStrip());
@@ -1130,8 +1956,27 @@ namespace TimeHover
                 if (!_isRefreshing && ManualRefreshRequested != null) ManualRefreshRequested();
             };
 
+            _pulsePill = new Border
+            {
+                CornerRadius = new CornerRadius(12),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(8, 4, 8, 4),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Cursor = Cursors.Hand,
+                ToolTip = CreateStyledTooltip("رادار سلامت اتصال و تونل v2rayN")
+            };
+            StackPanel pulseStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _pulseDot = new Ellipse { Width = 7, Height = 7, Fill = CreateBrush("#94A3B8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0) };
+            _pulseText = new TextBlock { Text = "...", FontSize = 10.2, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            pulseStack.Children.Add(_pulseDot);
+            pulseStack.Children.Add(_pulseText);
+            _pulsePill.Child = pulseStack;
+            _pulsePill.MouseLeftButtonDown += delegate { if (PulseRefreshRequested != null) PulseRefreshRequested(); };
+
             leftActions.Children.Add(_settingsBtn);
             leftActions.Children.Add(_refreshBtn);
+            leftActions.Children.Add(_pulsePill);
             Grid.SetColumn(leftActions, 0);
             header.Children.Add(leftActions);
 
@@ -1144,6 +1989,89 @@ namespace TimeHover
             header.Children.Add(rightClock);
 
             return header;
+        }
+
+        private void StyleQuickToolPillButton(Button btn)
+        {
+            btn.Background = CreateBrush(_theme.ButtonBgHex);
+            btn.BorderBrush = CreateBrush(_theme.CardBorderHex);
+            btn.Foreground = CreateBrush(_theme.TextSecondaryHex);
+            ControlTemplate tpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory bd = new FrameworkElementFactory(typeof(Border));
+            bd.Name = "bd";
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(9));
+            bd.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            bd.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("BorderBrush") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            bd.SetBinding(Border.BorderThicknessProperty, new System.Windows.Data.Binding("BorderThickness") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            bd.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            bd.AppendChild(cp);
+            tpl.VisualTree = bd;
+            Trigger hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, CreateBrush(_theme.ButtonHoverHex), "bd"));
+            tpl.Triggers.Add(hover);
+            btn.Template = tpl;
+        }
+
+        private UIElement BuildQuickToolsDock()
+        {
+            _quickToolsDock = new Border
+            {
+                CornerRadius = new CornerRadius(12),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(5),
+                Margin = new Thickness(0, 0, 0, 9)
+            };
+
+            UniformGrid grid = new UniformGrid { Rows = 1 };
+
+            _portalBtn = new Button
+            {
+                Content = "⧉ پرتال زنده",
+                FontSize = 10.4,
+                FontWeight = FontWeights.SemiBold,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 5, 6, 5),
+                Margin = new Thickness(2, 0, 2, 0),
+                Cursor = Cursors.Hand,
+                ToolTip = CreateStyledTooltip("برش زنده ۶۰fps از هر تکه یا کل پنجره (Alt+P)")
+            };
+            _portalBtn.Click += delegate { if (PortalCaptureRequested != null) PortalCaptureRequested(); };
+            _portalBtn.MouseRightButtonUp += delegate { if (_activePortalsCount > 0 && PortalCloseAllRequested != null) PortalCloseAllRequested(); };
+
+            _wormholeBtn = new Button
+            {
+                Content = "⚡ کرم‌چاله گوشی",
+                FontSize = 10.4,
+                FontWeight = FontWeights.SemiBold,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 5, 6, 5),
+                Margin = new Thickness(2, 0, 2, 0),
+                Cursor = Cursors.Hand,
+                ToolTip = CreateStyledTooltip("انتقال دوطرفه گوشی ⇄ کامپیوتر با QR (یا فایل را روی پنجره بکشید)")
+            };
+            _wormholeBtn.Click += delegate { if (WormholeRequested != null) WormholeRequested(null); };
+
+            _kbRescueBtn = new Button
+            {
+                Content = "⌨ نجات کیبورد",
+                FontSize = 10.4,
+                FontWeight = FontWeights.SemiBold,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 5, 6, 5),
+                Margin = new Thickness(2, 0, 2, 0),
+                Cursor = Cursors.Hand,
+                ToolTip = CreateStyledTooltip("نجات‌دهنده هوشمند کیبورد فارسی ⇄ انگلیسی (Alt+Q)")
+            };
+            _kbRescueBtn.Click += delegate { if (KeyboardRescueToggled != null) KeyboardRescueToggled(); };
+
+            grid.Children.Add(_portalBtn);
+            grid.Children.Add(_wormholeBtn);
+            grid.Children.Add(_kbRescueBtn);
+            _quickToolsDock.Child = grid;
+            return _quickToolsDock;
         }
 
         private UIElement BuildHeroDateCard()
@@ -1181,7 +2109,7 @@ namespace TimeHover
             subDates.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             subDates.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            StackPanel qamariStack = new StackPanel();
+            _qamariStack = new StackPanel(); StackPanel qamariStack = _qamariStack;
             _qamariLabel = new TextBlock { Text = "هجری قمری", FontSize = 10 };
             _qamariMainText = new TextBlock { FontSize = 12, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 3, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             qamariStack.Children.Add(_qamariLabel);
@@ -1193,7 +2121,7 @@ namespace TimeHover
             Grid.SetColumn(_heroVDivider, 1);
             subDates.Children.Add(_heroVDivider);
 
-            StackPanel miladiStack = new StackPanel();
+            _miladiStack = new StackPanel(); StackPanel miladiStack = _miladiStack;
             _miladiLabel = new TextBlock { Text = "میلادی", FontSize = 10 };
             _miladiMainText = new TextBlock
             {
@@ -1212,6 +2140,83 @@ namespace TimeHover
             sp.Children.Add(subDates);
             _heroDateCard.Child = sp;
             return _heroDateCard;
+        }
+
+        private UIElement BuildClipboardLensCard()
+        {
+            _clipboardLensCard = new Border
+            {
+                CornerRadius = new CornerRadius(13),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(12, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 9),
+                Visibility = Visibility.Collapsed
+            };
+
+            StackPanel sp = new StackPanel();
+            Grid topRow = new Grid();
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel tagPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _clipGlyphText = new TextBlock { Text = "✨", FontSize = 12, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center };
+            _clipBadgeText = new TextBlock { Text = "لنز کلیپ‌بورد", FontSize = 10.2, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#38BDF8"), VerticalAlignment = VerticalAlignment.Center };
+            tagPanel.Children.Add(_clipGlyphText);
+            tagPanel.Children.Add(_clipBadgeText);
+            Grid.SetColumn(tagPanel, 0);
+            topRow.Children.Add(tagPanel);
+
+            StackPanel btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _clipCopyBtn = CreateSmallPillButton("کپی");
+            _clipCopyBtn.Padding = new Thickness(8, 2, 8, 2);
+            _clipCopyBtn.FontSize = 10;
+            _clipCopyBtn.Margin = new Thickness(0, 0, 4, 0);
+            _clipCopyBtn.Click += delegate
+            {
+                if (_lastClipResult != null && !string.IsNullOrEmpty(_lastClipResult.CopyText))
+                {
+                    try
+                    {
+                        Clipboard.SetText(_lastClipResult.CopyText);
+                        _clipCopyBtn.Content = "✓ کپی شد";
+                    }
+                    catch { }
+                }
+            };
+
+            _clipDismissBtn = CreateSmallPillButton("×");
+            _clipDismissBtn.Padding = new Thickness(6, 1, 6, 1);
+            _clipDismissBtn.FontSize = 10.5;
+            _clipDismissBtn.Click += delegate
+            {
+                string raw = (_lastClipResult != null) ? _lastClipResult.SourceRaw : string.Empty;
+                if (ClipboardLensDismissed != null) ClipboardLensDismissed(raw);
+            };
+            btns.Children.Add(_clipCopyBtn);
+            btns.Children.Add(_clipDismissBtn);
+            Grid.SetColumn(btns, 2);
+            topRow.Children.Add(btns);
+
+            sp.Children.Add(topRow);
+
+            _clipPrimaryText = new TextBlock
+            {
+                FontSize = 12.2,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 4, 0, 1),
+                TextWrapping = TextWrapping.Wrap
+            };
+            _clipSecondaryText = new TextBlock
+            {
+                FontSize = 10.3,
+                TextWrapping = TextWrapping.Wrap
+            };
+            sp.Children.Add(_clipPrimaryText);
+            sp.Children.Add(_clipSecondaryText);
+
+            _clipboardLensCard.Child = sp;
+            return _clipboardLensCard;
         }
 
         // Full-width, bold, high-contrast Weather (Current / Min / Max) + AQI Card
@@ -1388,38 +2393,105 @@ namespace TimeHover
             {
                 CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(14, 10, 14, 10),
-                Margin = new Thickness(0, 0, 0, 9)
+                Padding = new Thickness(13, 9, 13, 10),
+                Margin = new Thickness(0, 0, 0, 9),
+                ClipToBounds = true
             };
+            // Click-only currency switching via asset icon tabs (no scroll-wheel switching)
 
-            Grid grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            StackPanel wrapper = new StackPanel();
 
-            _usdtIconBadge = new Border { Width = 33, Height = 33, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center };
-            _usdtIconGlyph = new TextBlock { Text = "₮", FontSize = 15.5, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            // Sleek asset switcher pill bar (USDT | BTC | GRAM + enabled extras)
+            Grid topBar = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+            topBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            topBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            _marketTabsPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(_marketTabsPanel, 0);
+            topBar.Children.Add(_marketTabsPanel);
+
+            _marketChangeBadge = new Border
+            {
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(6, 2, 6, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+                Visibility = Visibility.Collapsed
+            };
+            _marketChangeText = new TextBlock { FontSize = 9.6, FontWeight = FontWeights.Bold, FlowDirection = FlowDirection.LeftToRight };
+            _marketChangeBadge.Child = _marketChangeText;
+            Grid.SetColumn(_marketChangeBadge, 1);
+            topBar.Children.Add(_marketChangeBadge);
+            wrapper.Children.Add(topBar);
+
+            _marketSlide = new TranslateTransform(0, 0);
+            _marketBodyGrid = new Grid { RenderTransform = _marketSlide };
+            _marketBodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _marketBodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _marketBodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            _usdtIconBadge = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            _usdtIconGlyph = new TextBlock { Text = "₮", FontSize = 16, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             _usdtIconBadge.Child = _usdtIconGlyph;
             Grid.SetColumn(_usdtIconBadge, 0);
-            grid.Children.Add(_usdtIconBadge);
+            _marketBodyGrid.Children.Add(_usdtIconBadge);
 
             StackPanel titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            _usdtTitleText = new TextBlock { Text = "قیمت لحظه‌ای تتر", FontSize = 12.2, FontWeight = FontWeights.SemiBold };
-            _usdtSubText = new TextBlock { Text = "در حال دریافت...", FontSize = 10.2, Margin = new Thickness(0, 2, 0, 0) };
+            _usdtTitleText = new TextBlock { Text = "قیمت لحظه‌ای تتر", FontSize = 12, FontWeight = FontWeights.SemiBold };
+            _usdtSubText = new TextBlock { Text = "در حال دریافت...", FontSize = 9.8, Margin = new Thickness(0, 2, 0, 0) };
+            _marketChartCanvas = new Canvas
+            {
+                Width = 108,
+                Height = 32,
+                Margin = new Thickness(0, 4, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                FlowDirection = FlowDirection.LeftToRight,
+                Visibility = Visibility.Collapsed
+            };
+            _marketChartBaseline = new Line
+            {
+                X1 = 0,
+                X2 = 104,
+                Y1 = 15,
+                Y2 = 15,
+                StrokeThickness = 0.8,
+                StrokeDashArray = new DoubleCollection { 2.5, 2.5 }
+            };
+            _marketChartArea = new Polygon { IsHitTestVisible = false };
+            _marketSparkLine = new Polyline
+            {
+                StrokeThickness = 2.0,
+                StrokeLineJoin = PenLineJoin.Round,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round
+            };
+            _marketChartDotHalo = new Ellipse { Width = 10, Height = 10, Opacity = 0.55 };
+            _marketChartDot = new Ellipse { Width = 5, Height = 5 };
+            _marketChartCanvas.Children.Add(_marketChartBaseline);
+            _marketChartCanvas.Children.Add(_marketChartArea);
+            _marketChartCanvas.Children.Add(_marketSparkLine);
+            _marketChartCanvas.Children.Add(_marketChartDotHalo);
+            _marketChartCanvas.Children.Add(_marketChartDot);
             titleStack.Children.Add(_usdtTitleText);
             titleStack.Children.Add(_usdtSubText);
+            titleStack.Children.Add(_marketChartCanvas);
             Grid.SetColumn(titleStack, 1);
-            grid.Children.Add(titleStack);
+            _marketBodyGrid.Children.Add(titleStack);
 
             StackPanel priceStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
-            _usdtPriceText = new TextBlock { Text = "---", FontSize = 15.5, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Left };
-            _usdtUnitText = new TextBlock { Text = "تومان", FontSize = 10, HorizontalAlignment = HorizontalAlignment.Left };
+            _usdtPriceText = new TextBlock { Text = "---", FontSize = 15, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Left };
+            StackPanel unitRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+            _usdtUnitText = new TextBlock { Text = "تومان", FontSize = 9.8 };
+            _marketUsdText = new TextBlock { Text = "", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#94A3B8"), FlowDirection = FlowDirection.LeftToRight, Margin = new Thickness(6, 0, 0, 0), Visibility = Visibility.Collapsed };
+            unitRow.Children.Add(_usdtUnitText);
+            unitRow.Children.Add(_marketUsdText);
             priceStack.Children.Add(_usdtPriceText);
-            priceStack.Children.Add(_usdtUnitText);
+            priceStack.Children.Add(unitRow);
             Grid.SetColumn(priceStack, 2);
-            grid.Children.Add(priceStack);
+            _marketBodyGrid.Children.Add(priceStack);
 
-            _usdtCard.Child = grid;
+            wrapper.Children.Add(_marketBodyGrid);
+            _usdtCard.Child = wrapper;
+            RebuildMarketTabs();
             return _usdtCard;
         }
 
@@ -1573,8 +2645,10 @@ namespace TimeHover
             {
                 MaxHeight = 420,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Padding = new Thickness(0, 0, 4, 0)
             };
+            ApplyFluentScrollBarStyle(_settingsScroll);
 
             StackPanel scrollContent = new StackPanel();
             _tabAppearancePanel = BuildAppearanceTab();
@@ -1618,7 +2692,7 @@ namespace TimeHover
             Border swatchCard = CreateSettingsCard();
             StackPanel swStack = new StackPanel();
             swStack.Children.Add(CreateFieldLabel("انتخاب تم رنگی (پیش‌نمایش زنده):"));
-            UniformGrid swGrid = new UniformGrid { Columns = 6, Margin = new Thickness(0, 6, 0, 0) };
+            UniformGrid swGrid = new UniformGrid { Columns = 7, Margin = new Thickness(0, 6, 0, 0) };
             for (int i = 0; i < ThemePalette.Presets.Length; i++)
             {
                 ThemePalette p = ThemePalette.Presets[i];
@@ -1696,7 +2770,33 @@ namespace TimeHover
 
             styleCard.Child = stStack;
             panel.Children.Add(styleCard);
+
             return panel;
+        }
+
+        private static ComboBox CreateThemePickerCombo()
+        {
+            ComboBox cmb = new ComboBox { Width = 135, FontSize = 10.8 };
+            for (int i = 0; i < ThemePalette.Presets.Length; i++)
+            {
+                cmb.Items.Add(ThemePalette.Presets[i].DisplayName);
+            }
+            return cmb;
+        }
+
+        private static int ThemeIdToIndex(string id)
+        {
+            for (int i = 0; i < ThemePalette.Presets.Length; i++)
+            {
+                if (string.Equals(ThemePalette.Presets[i].Id, id, StringComparison.OrdinalIgnoreCase)) return i;
+            }
+            return 0;
+        }
+
+        private static string IndexToThemeId(int idx)
+        {
+            if (idx >= 0 && idx < ThemePalette.Presets.Length) return ThemePalette.Presets[idx].Id;
+            return "emerald";
         }
 
         private StackPanel BuildGeneralTab()
@@ -1715,6 +2815,28 @@ namespace TimeHover
             sp.Children.Add(_chkShowHoliday);
             sp.Children.Add(_chkShowUsdt);
             sp.Children.Add(_chkShowBargheMan);
+            _chkClipLensEnabled = CreateDarkCheckBox("لنز هوشمند کلیپ‌بورد بدون کلیک (تاریخ، زمان و ارز)");
+            _chkClipLensCurrency = CreateDarkCheckBox("  ↳ تبدیل خودکار ارزها (دلار، یورو، تتر، درهم، لیر و تومان)");
+            _chkClipLensDates = CreateDarkCheckBox("  ↳ تبدیل خودکار تاریخ شمسی/میلادی، Unix و مناطق زمانی");
+            _chkShowPulse = CreateDarkCheckBox("رادار زنده سلامت اینترنت و تونل v2rayN در هدر");
+            sp.Children.Add(_chkClipLensEnabled);
+            sp.Children.Add(_chkClipLensCurrency);
+            sp.Children.Add(_chkClipLensDates);
+            sp.Children.Add(_chkShowPulse);
+            _chkShowHijriDate = CreateDarkCheckBox("نمایش تاریخ هجری قمری در کارت تاریخ");
+            _chkShowGregDate = CreateDarkCheckBox("نمایش تاریخ میلادی در کارت تاریخ");
+            _chkShowOccasions = CreateDarkCheckBox("نمایش نوار مناسبت‌های روز");
+            _chkShowHdrRefresh = CreateDarkCheckBox("نمایش دکمه بروزرسانی (↻) در هدر");
+            _chkShowHdrKb = CreateDarkCheckBox("نمایش دکمه نجات کیبورد (⌨) در هدر");
+            _chkShowHdrPortal = CreateDarkCheckBox("نمایش دکمه پرتال زنده صفحه (⧉) در هدر");
+            _chkShowHdrWormhole = CreateDarkCheckBox("نمایش دکمه کرم‌چاله بی‌سیم گوشی (⚡) در هدر");
+            sp.Children.Add(_chkShowHijriDate);
+            sp.Children.Add(_chkShowGregDate);
+            sp.Children.Add(_chkShowOccasions);
+            sp.Children.Add(_chkShowHdrRefresh);
+            sp.Children.Add(_chkShowHdrKb);
+            sp.Children.Add(_chkShowHdrPortal);
+            sp.Children.Add(_chkShowHdrWormhole);
 
             // City selector for Weather/AQI
             Grid cityRow = new Grid { Margin = new Thickness(0, 8, 0, 0) };
@@ -1814,10 +2936,475 @@ namespace TimeHover
             ps.Children.Add(CreateRouteSelectorRow("مسیریابی سایت time.ir:", out _cmbRouteTimeIr));
             ps.Children.Add(CreateRouteSelectorRow("مسیریابی سامانه برق من:", out _cmbRouteBargheMan));
 
+            Grid pulseIntRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            pulseIntRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            pulseIntRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            pulseIntRow.Children.Add(CreateFieldLabel("بازه بررسی رادار اتصال (ثانیه):"));
+            _txtPulseInterval = CreateDarkTextBox();
+            _txtPulseInterval.Width = 60;
+            Grid.SetColumn(_txtPulseInterval, 1);
+            pulseIntRow.Children.Add(_txtPulseInterval);
+            ps.Children.Add(pulseIntRow);
+
             proxyCard.Child = ps;
             panel.Children.Add(proxyCard);
 
+            // v2.0.0 — Live Telemetry Tray Settings
+            Border telemetryCard = CreateSettingsCard();
+            StackPanel stPanel = new StackPanel();
+            stPanel.Children.Add(new TextBlock
+            {
+                Text = "آیکون تله‌متری زنده کنار ساعت",
+                FontSize = 11.8,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = CreateBrush("#A78BFA"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            _chkTrayTelemetry = CreateDarkCheckBox("آیکون تله‌متری زنده کنار ساعت ویندوز (حلقه رنگی)");
+            stPanel.Children.Add(_chkTrayTelemetry);
+
+            Grid trayMetricRow = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+            trayMetricRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            trayMetricRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            trayMetricRow.Children.Add(CreateFieldLabel("شاخص حلقه رنگی آیکون:"));
+            _cmbTrayMetric = new ComboBox { Width = 145, FontSize = 10.6 };
+            _cmbTrayMetric.Items.Add("آلودگی هوا (AQI)");
+            _cmbTrayMetric.Items.Add("سلامت اینترنت و تونل");
+            _cmbTrayMetric.Items.Add("خاموش");
+            Grid.SetColumn(_cmbTrayMetric, 1);
+            trayMetricRow.Children.Add(_cmbTrayMetric);
+            stPanel.Children.Add(trayMetricRow);
+
+            _chkTrayOutageDot = CreateDarkCheckBox("نمایش نقطه هشدار روی آیکون هنگام نزدیکی خاموشی برق");
+            stPanel.Children.Add(_chkTrayOutageDot);
+
+            telemetryCard.Child = stPanel;
+            panel.Children.Add(telemetryCard);
+
+            // Live DWM Portal & Ephemeral LAN Wormhole Card
+            Border pwCard = CreateSettingsCard();
+            StackPanel pwPanel = new StackPanel();
+            pwPanel.Children.Add(new TextBlock
+            {
+                Text = "پرتال زنده صفحه (DWM) و کرم‌چاله بی‌سیم گوشی (QR)",
+                FontSize = 11.8,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = CreateBrush("#34D399"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+            _chkPortalEnabled = CreateDarkCheckBox("فعال‌سازی پرتال زنده ۶۰fps از هر برش پنجره (Picture-in-Picture)");
+            pwPanel.Children.Add(_chkPortalEnabled);
+            Grid pHkRow = new Grid { Margin = new Thickness(0, 4, 0, 6) };
+            pHkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            pHkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            pHkRow.Children.Add(CreateFieldLabel("کلید میانبر جهانی ساخت پرتال:"));
+            _cmbPortalHotkey = new ComboBox { Width = 130, FontSize = 10.6 };
+            _cmbPortalHotkey.Items.Add("Alt+P");
+            _cmbPortalHotkey.Items.Add("Ctrl+Shift+P");
+            _cmbPortalHotkey.Items.Add("Alt+Shift+P");
+            _cmbPortalHotkey.Items.Add("Off");
+            Grid.SetColumn(_cmbPortalHotkey, 1);
+            pHkRow.Children.Add(_cmbPortalHotkey);
+            pwPanel.Children.Add(pHkRow);
+
+            _chkWormholeEnabled = CreateDarkCheckBox("فعال‌سازی کرم‌چاله و کنترلر بی‌سیم گوشی (اتصال مستقیم Wi-Fi بدون پروکسی)");
+            pwPanel.Children.Add(_chkWormholeEnabled);
+            _chkWhAllowFiles = CreateDarkCheckBox("نمایش تب انتقال فایل و کلیپ‌بورد (PC ⇄ گوشی)");
+            _chkWhAllowRemote = CreateDarkCheckBox("نمایش تب ترک‌پد لمسی، کیبورد صوتی فارسی و کنترلر مدیا");
+            _chkWhAllowMirror = CreateDarkCheckBox("نمایش تب پخش زنده صفحه کامپیوتر روی گوشی (MJPEG)");
+            _chkWhAllowBurn = CreateDarkCheckBox("نمایش تب پاکت خودتخریب یک‌بارخوان در RAM");
+            pwPanel.Children.Add(_chkWhAllowFiles);
+            pwPanel.Children.Add(_chkWhAllowRemote);
+            pwPanel.Children.Add(_chkWhAllowMirror);
+            pwPanel.Children.Add(_chkWhAllowBurn);
+
+            Grid whPortRow = new Grid { Margin = new Thickness(0, 5, 0, 4) };
+            whPortRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whPortRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whPortRow.Children.Add(CreateFieldLabel("پورت ثابت محلی (پیش‌فرض ۵۴۸۸۸ • ۰ = تصادفی):"));
+            _txtWormholePort = CreateDarkTextBox();
+            _txtWormholePort.Width = 75;
+            Grid.SetColumn(_txtWormholePort, 1);
+            whPortRow.Children.Add(_txtWormholePort);
+            pwPanel.Children.Add(whPortRow);
+
+            Grid whRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            whRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whRow.Children.Add(CreateFieldLabel("زمان تخریب خودکار کرم‌چاله (دقیقه):"));
+            _txtWormholeTimeout = CreateDarkTextBox();
+            _txtWormholeTimeout.Width = 65;
+            Grid.SetColumn(_txtWormholeTimeout, 1);
+            whRow.Children.Add(_txtWormholeTimeout);
+            pwPanel.Children.Add(whRow);
+
+            Grid whQualRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            whQualRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whQualRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whQualRow.Children.Add(CreateFieldLabel("کیفیت پیش‌فرض پخش زنده صفحه روی گوشی:"));
+            _cmbWhMirrorQuality = new ComboBox { Width = 125, FontSize = 10.6 };
+            _cmbWhMirrorQuality.Items.Add("سریع (سبک)");
+            _cmbWhMirrorQuality.Items.Add("متعادل (پیشنهادی)");
+            _cmbWhMirrorQuality.Items.Add("کیفیت بالا (HD)");
+            _cmbWhMirrorQuality.Items.Add("فوق‌العاده (Full HD)");
+            Grid.SetColumn(_cmbWhMirrorQuality, 1);
+            whQualRow.Children.Add(_cmbWhMirrorQuality);
+            pwPanel.Children.Add(whQualRow);
+
+            Grid whModeRow = new Grid { Margin = new Thickness(0, 2, 0, 4) };
+            whModeRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whModeRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whModeRow.Children.Add(CreateFieldLabel("موتور اتصال پیش‌فرض کرم‌چاله:"));
+            _cmbWhConnectMode = new ComboBox { Width = 155, FontSize = 10.3 };
+            _cmbWhConnectMode.Items.Add("هوشمند (سریع‌ترین خودکار)");
+            _cmbWhConnectMode.Items.Add("فقط شبکه محلی / Hotspot / USB");
+            _cmbWhConnectMode.Items.Add("تونل Pinggy HTTPS");
+            _cmbWhConnectMode.Items.Add("تونل localhost.run HTTPS");
+            _cmbWhConnectMode.Items.Add("تونل Cloudflare (cloudflared)");
+            _cmbWhConnectMode.Items.Add("دستور تونل سفارشی (Custom)");
+            Grid.SetColumn(_cmbWhConnectMode, 1);
+            whModeRow.Children.Add(_cmbWhConnectMode);
+            pwPanel.Children.Add(whModeRow);
+
+            Grid whRouteRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            whRouteRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whRouteRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whRouteRow.Children.Add(CreateFieldLabel("مسیر عبور تونل (پروکسی / مستقیم):"));
+            _cmbWhTunnelRoute = new ComboBox { Width = 155, FontSize = 10.3 };
+            _cmbWhTunnelRoute.Items.Add("خودکار (اول پروکسی بعد مستقیم)");
+            _cmbWhTunnelRoute.Items.Add("فقط از طریق پروکسی (v2rayN)");
+            _cmbWhTunnelRoute.Items.Add("فقط مستقیم (بدون پروکسی)");
+            Grid.SetColumn(_cmbWhTunnelRoute, 1);
+            whRouteRow.Children.Add(_cmbWhTunnelRoute);
+            pwPanel.Children.Add(whRouteRow);
+
+            Grid whProtoRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            whProtoRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            whProtoRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            whProtoRow.Children.Add(CreateFieldLabel("پروتکل پل پروکسی:"));
+            _cmbWhProxyProto = new ComboBox { Width = 155, FontSize = 10.3 };
+            _cmbWhProxyProto.Items.Add("خودکار (SOCKS5 + HTTP)");
+            _cmbWhProxyProto.Items.Add("فقط SOCKS5 (DNS از راه دور)");
+            _cmbWhProxyProto.Items.Add("فقط HTTP CONNECT");
+            Grid.SetColumn(_cmbWhProxyProto, 1);
+            whProtoRow.Children.Add(_cmbWhProxyProto);
+            pwPanel.Children.Add(whProtoRow);
+
+            _chkWhWebSocket = CreateDarkCheckBox("فعال‌سازی WebSocket کم‌تاخیر (ترک‌پد ۶۰Hz + پخش زنده سریع)");
+            _chkWhMeshVpn = CreateDarkCheckBox("شناسایی خودکار Mesh VPN و لینک مستقیم (Tailscale / ZeroTier / Hotspot / USB)");
+            pwPanel.Children.Add(_chkWhWebSocket);
+            pwPanel.Children.Add(_chkWhMeshVpn);
+
+            pwPanel.Children.Add(CreateFieldLabel("دستور تونل سفارشی (اختیاری — از {PORT} استفاده کنید، مثلاً: bore local {PORT} --to bore.pub):"));
+            _txtWhCustomTunnel = CreateDarkTextBox();
+            _txtWhCustomTunnel.FlowDirection = FlowDirection.LeftToRight;
+            _txtWhCustomTunnel.Margin = new Thickness(0, 3, 0, 4);
+            pwPanel.Children.Add(_txtWhCustomTunnel);
+
+            pwPanel.Children.Add(CreateFieldLabel("پوشه ذخیره فایل‌های دریافتی از گوشی (خالی = Downloads\\TimeHover-Wormhole):"));
+            _txtWhReceiveDir = CreateDarkTextBox();
+            _txtWhReceiveDir.Margin = new Thickness(0, 3, 0, 4);
+            pwPanel.Children.Add(_txtWhReceiveDir);
+            pwCard.Child = pwPanel;
+            panel.Children.Add(pwCard);
+
+            // v2.0.0 — Keyboard Rescue Deep Customization Card
+            Border kbCard = CreateSettingsCard();
+            StackPanel kbP = new StackPanel();
+            kbP.Children.Add(new TextBlock
+            {
+                Text = "نجات‌دهنده هوشمند کیبورد (فارسی ⇄ انگلیسی)",
+                FontSize = 11.8, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#22D3EE"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+            _chkKbRescueEnabled = CreateDarkCheckBox("فعال‌سازی نجات‌دهنده کیبورد و شورتکات جهانی");
+            _chkKbRescueAutoWatch = CreateDarkCheckBox("حالت مراقبت خودکار هنگام باز شدن برنامه (آیکون ⌨ روشن)");
+            _chkKbSwitchLang = CreateDarkCheckBox("تغییر خودکار زبان کیبورد ویندوز پس از اصلاح متن");
+            kbP.Children.Add(_chkKbRescueEnabled);
+            kbP.Children.Add(_chkKbRescueAutoWatch);
+            kbP.Children.Add(_chkKbSwitchLang);
+
+            Grid kbHkRow = new Grid { Margin = new Thickness(0, 5, 0, 5) };
+            kbHkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            kbHkRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            kbHkRow.Children.Add(CreateFieldLabel("کلید میانبر جهانی اصلاح متن انتخاب‌شده:"));
+            _cmbKbHotkey = new ComboBox { Width = 130, FontSize = 10.6 };
+            _cmbKbHotkey.Items.Add("Alt+Q");
+            _cmbKbHotkey.Items.Add("Ctrl+Shift+Q");
+            _cmbKbHotkey.Items.Add("Ctrl+Shift+L");
+            _cmbKbHotkey.Items.Add("Alt+Shift+Q");
+            _cmbKbHotkey.Items.Add("Pause");
+            Grid.SetColumn(_cmbKbHotkey, 1);
+            kbHkRow.Children.Add(_cmbKbHotkey);
+            kbP.Children.Add(kbHkRow);
+
+            Grid kbDirRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            kbDirRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            kbDirRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            kbDirRow.Children.Add(CreateFieldLabel("جهت تبدیل هوشمند:"));
+            _cmbKbDirection = new ComboBox { Width = 148, FontSize = 10.6 };
+            _cmbKbDirection.Items.Add("تشخیص خودکار دوطرفه");
+            _cmbKbDirection.Items.Add("فقط انگلیسی ← فارسی");
+            _cmbKbDirection.Items.Add("فقط فارسی ← انگلیسی");
+            Grid.SetColumn(_cmbKbDirection, 1);
+            kbDirRow.Children.Add(_cmbKbDirection);
+            kbP.Children.Add(kbDirRow);
+
+            Grid kbLayRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            kbLayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            kbLayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            kbLayRow.Children.Add(CreateFieldLabel("چیدمان کیبورد فارسی:"));
+            _cmbKbLayout = new ComboBox { Width = 148, FontSize = 10.6 };
+            _cmbKbLayout.Items.Add("استاندارد فارسی (ISIRI 9147)");
+            _cmbKbLayout.Items.Add("قدیمی ویندوز (Legacy)");
+            Grid.SetColumn(_cmbKbLayout, 1);
+            kbLayRow.Children.Add(_cmbKbLayout);
+            kbP.Children.Add(kbLayRow);
+
+            kbP.Children.Add(CreateFieldLabel("نحوه اعمال تصحیح پس از زدن شورتکات:"));
+            _cmbKbOutputMode = new ComboBox { FontSize = 10.5, Margin = new Thickness(0, 3, 0, 6) };
+            _cmbKbOutputMode.Items.Add("هر دو: جایگزینی مستقیم در کادر متن + نمایش در کادر برنامه");
+            _cmbKbOutputMode.Items.Add("فقط جایگزینی مستقیم در همان کادر متن");
+            _cmbKbOutputMode.Items.Add("فقط نمایش در کادر برنامه (با اعلان زیبا)");
+            kbP.Children.Add(_cmbKbOutputMode);
+
+            _chkKbShowToast = CreateDarkCheckBox("نمایش اعلان شیشه‌ای زیبا هنگام آماده شدن متن در کادر برنامه");
+            kbP.Children.Add(_chkKbShowToast);
+
+            kbCard.Child = kbP;
+            panel.Children.Add(kbCard);
+
+            // v2.0.0 — Multi-Asset Market Switcher Deep Customization Card
+            Border mktCard = CreateSettingsCard();
+            StackPanel mkP = new StackPanel();
+            mkP.Children.Add(new TextBlock
+            {
+                Text = "کپسول چنددارایی بازار (منابع آزاد بدون API Key)",
+                FontSize = 11.8, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#10B981"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+            Grid mkHdrRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            mkHdrRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkHdrRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mkHdrRow.Children.Add(CreateFieldLabel("انتخاب و جستجو بین ۴۵+ ارز و رمزارز (یا افزودن نماد دلخواه):"));
+            _lblMktPickedCount = new TextBlock { FontSize = 9.8, Foreground = CreateBrush("#34D399"), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(_lblMktPickedCount, 1);
+            mkHdrRow.Children.Add(_lblMktPickedCount);
+            mkP.Children.Add(mkHdrRow);
+
+            Grid mkSearchRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            mkSearchRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkSearchRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            mkSearchRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _txtMktSearch = CreateDarkTextBox();
+            _txtMktSearch.FlowDirection = FlowDirection.RightToLeft;
+            _txtMktSearch.ToolTip = CreateStyledTooltip("نام فارسی، انگلیسی یا نماد (مثلاً BTC، بیت‌کوین، یورو، طلا، DOGE) را تایپ کنید");
+            _txtMktSearch.TextChanged += delegate { RebuildMarketCatalogChecklist(_txtMktSearch.Text); };
+            Grid.SetColumn(_txtMktSearch, 0);
+            mkSearchRow.Children.Add(_txtMktSearch);
+
+            Button addCustomSymBtn = CreateSmallPillButton("+ افزودن نماد");
+            addCustomSymBtn.ToolTip = CreateStyledTooltip("اگر رمزارز دلخواه در لیست نبود، نماد آن را بنویسید (مثلاً WIF یا KAS) و اینجا کلیک کنید");
+            addCustomSymBtn.Click += delegate
+            {
+                string rawSym = (_txtMktSearch.Text ?? string.Empty).Trim().ToUpperInvariant();
+                rawSym = Regex.Replace(rawSym, "[^A-Z0-9]", "");
+                if (rawSym.Length >= 2 && rawSym.Length <= 10)
+                {
+                    if (_selectedMarketSymbols == null) _selectedMarketSymbols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    _selectedMarketSymbols.Add(rawSym);
+                    _txtMktSearch.Text = string.Empty;
+                    RebuildMarketCatalogChecklist(string.Empty);
+                    RebuildMarketDefaultCombo(rawSym);
+                }
+            };
+            Grid.SetColumn(addCustomSymBtn, 2);
+            mkSearchRow.Children.Add(addCustomSymBtn);
+            mkP.Children.Add(mkSearchRow);
+
+            Border catalogBox = new Border
+            {
+                CornerRadius = new CornerRadius(10),
+                Background = CreateBrush("#12000000"),
+                BorderBrush = CreateBrush("#22FFFFFF"),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 4, 6, 4),
+                Margin = new Thickness(0, 0, 0, 7),
+                MaxHeight = 148
+            };
+            ScrollViewer catScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            _mktCatalogPanel = new StackPanel();
+            catScroll.Content = _mktCatalogPanel;
+            catalogBox.Child = catScroll;
+            mkP.Children.Add(catalogBox);
+
+            Grid mkDefRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            mkDefRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkDefRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mkDefRow.Children.Add(CreateFieldLabel("دارایی پیش‌فرض هنگام باز شدن:"));
+            _cmbMktDefault = new ComboBox { Width = 128, FontSize = 10.6 };
+            Grid.SetColumn(_cmbMktDefault, 1);
+            mkDefRow.Children.Add(_cmbMktDefault);
+            mkP.Children.Add(mkDefRow);
+
+            Grid mkLiveRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            mkLiveRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkLiveRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mkLiveRow.Children.Add(CreateFieldLabel("ریتم زنده نمودار (ضدبن / WebSocket):"));
+            _cmbMktLiveTick = new ComboBox { Width = 162, FontSize = 10.3 };
+            _cmbMktLiveTick.Items.Add("خاموش (فقط بازه اصلی)");
+            _cmbMktLiveTick.Items.Add("۱ ثانیه (زنده — ضدبن)");
+            _cmbMktLiveTick.Items.Add("۳ ثانیه (سریع و ایمن)");
+            _cmbMktLiveTick.Items.Add("۵ ثانیه (متعادل)");
+            _cmbMktLiveTick.Items.Add("۱۰ ثانیه");
+            _cmbMktLiveTick.Items.Add("۳۰ ثانیه");
+            Grid.SetColumn(_cmbMktLiveTick, 1);
+            mkLiveRow.Children.Add(_cmbMktLiveTick);
+            mkP.Children.Add(mkLiveRow);
+
+            Grid mkUnitRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            mkUnitRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkUnitRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mkUnitRow.Children.Add(CreateFieldLabel("واحد نمایش قیمت:"));
+            _cmbMktUnit = new ComboBox { Width = 148, FontSize = 10.6 };
+            _cmbMktUnit.Items.Add("تومان + دلار هم‌زمان");
+            _cmbMktUnit.Items.Add("فقط تومان");
+            _cmbMktUnit.Items.Add("فقط دلار");
+            Grid.SetColumn(_cmbMktUnit, 1);
+            mkUnitRow.Children.Add(_cmbMktUnit);
+            mkP.Children.Add(mkUnitRow);
+
+            _chkMktSparkline = CreateDarkCheckBox("نمایش نمودار خطی زنده (Sparkline) درون کارت بازار");
+            _chkMktChange24 = CreateDarkCheckBox("نمایش درصد تغییرات ۲۴ ساعته (▲ / ▼)");
+            mkP.Children.Add(_chkMktSparkline);
+            mkP.Children.Add(_chkMktChange24);
+
+            Grid mkRotRow = new Grid { Margin = new Thickness(0, 4, 0, 0) };
+            mkRotRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            mkRotRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mkRotRow.Children.Add(CreateFieldLabel("چرخش خودکار دارایی‌ها (ثانیه، ۰ = خاموش):"));
+            _txtMktRotateSec = CreateDarkTextBox(); _txtMktRotateSec.Width = 54;
+            Grid.SetColumn(_txtMktRotateSec, 1);
+            mkRotRow.Children.Add(_txtMktRotateSec);
+            mkP.Children.Add(mkRotRow);
+
+            mktCard.Child = mkP;
+            panel.Children.Add(mktCard);
+
+            // v2.0.0 — Per-Module Refresh Intervals Card
+            Border refCard = CreateSettingsCard();
+            StackPanel rfP = new StackPanel();
+            rfP.Children.Add(new TextBlock
+            {
+                Text = "زمان‌بندی بروزرسانی خودکار هر بخش (دقیقه)",
+                FontSize = 11.6, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#38BDF8"),
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+            rfP.Children.Add(CreateIntervalRow("بازه آپدیت کپسول بازار (دقیقه — بدون سقف، ۰=دستی):", out _txtRefMarketMins));
+            rfP.Children.Add(CreateIntervalRow("بازه آپدیت آب‌وهوا و آلودگی (دقیقه — بدون سقف، ۰=دستی):", out _txtRefWeatherMins));
+            rfP.Children.Add(CreateIntervalRow("بازه آپدیت سامانه برق من (دقیقه — بدون سقف، ۰=دستی):", out _txtRefBmMins));
+            rfP.Children.Add(CreateIntervalRow("بازه آپدیت ساعت و مناسبت‌های time.ir (دقیقه — ۰=دستی):", out _txtRefTimeIrMins));
+            refCard.Child = rfP;
+            panel.Children.Add(refCard);
+
             return panel;
+        }
+
+        private void RebuildMarketCatalogChecklist(string filter)
+        {
+            if (_mktCatalogPanel == null) return;
+            if (_selectedMarketSymbols == null)
+                _selectedMarketSymbols = new HashSet<string>(GetConfiguredMarketSymbols(), StringComparer.OrdinalIgnoreCase);
+
+            _mktCatalogPanel.Children.Clear();
+            string q = (filter ?? string.Empty).Trim();
+            HashSet<string> shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // Show selected custom symbols not in built-in catalog first
+            foreach (string sel in _selectedMarketSymbols)
+            {
+                if (MarketAssetsService.FindCatalogItem(sel) == null)
+                {
+                    if (string.IsNullOrEmpty(q) || sel.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        AddMarketCatalogCheckRow(sel, "● " + sel + " (نماد دلخواه)");
+                        shown.Add(sel);
+                    }
+                }
+            }
+
+            for (int i = 0; i < MarketAssetsService.Catalog.Length; i++)
+            {
+                AssetCatalogItem it = MarketAssetsService.Catalog[i];
+                if (shown.Contains(it.Symbol)) continue;
+                bool match = string.IsNullOrEmpty(q)
+                    || it.Symbol.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                    || it.NameEn.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                    || it.NameFa.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!match) continue;
+                string tag = it.IsFiat ? "ارز" : it.Symbol;
+                AddMarketCatalogCheckRow(it.Symbol, string.Format("{0}  {1}  ({2})", it.Glyph, it.NameFa, tag));
+            }
+
+            if (_lblMktPickedCount != null)
+            {
+                _lblMktPickedCount.Text = string.Format("{0} دارایی انتخاب‌شده", CalendarEngine.ToPersianDigits(_selectedMarketSymbols.Count));
+            }
+        }
+
+        private void AddMarketCatalogCheckRow(string sym, string label)
+        {
+            CheckBox cb = CreateDarkCheckBox(label);
+            cb.Margin = new Thickness(0, 1.5, 0, 1.5);
+            cb.IsChecked = _selectedMarketSymbols.Contains(sym);
+            string captured = sym;
+            cb.Checked += delegate
+            {
+                _selectedMarketSymbols.Add(captured);
+                if (_lblMktPickedCount != null) _lblMktPickedCount.Text = string.Format("{0} دارایی انتخاب‌شده", CalendarEngine.ToPersianDigits(_selectedMarketSymbols.Count));
+                RebuildMarketDefaultCombo(_cmbMktDefault != null && _cmbMktDefault.SelectedItem != null ? _cmbMktDefault.SelectedItem.ToString() : captured);
+            };
+            cb.Unchecked += delegate
+            {
+                _selectedMarketSymbols.Remove(captured);
+                if (_lblMktPickedCount != null) _lblMktPickedCount.Text = string.Format("{0} دارایی انتخاب‌شده", CalendarEngine.ToPersianDigits(_selectedMarketSymbols.Count));
+                RebuildMarketDefaultCombo(_cmbMktDefault != null && _cmbMktDefault.SelectedItem != null ? _cmbMktDefault.SelectedItem.ToString() : "USDT");
+            };
+            _mktCatalogPanel.Children.Add(cb);
+        }
+
+        private void RebuildMarketDefaultCombo(string preferred)
+        {
+            if (_cmbMktDefault == null) return;
+            _cmbMktDefault.Items.Clear();
+            List<string> list = new List<string>();
+            if (_selectedMarketSymbols != null)
+            {
+                foreach (string s in _selectedMarketSymbols) list.Add(s);
+            }
+            if (list.Count == 0) list.Add("USDT");
+            for (int i = 0; i < list.Count; i++) _cmbMktDefault.Items.Add(list[i]);
+            int pick = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i], preferred, StringComparison.OrdinalIgnoreCase)) { pick = i; break; }
+            }
+            _cmbMktDefault.SelectedIndex = pick;
+        }
+
+        private static UIElement CreateIntervalRow(string label, out TextBox tb)
+        {
+            Grid row = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(CreateFieldLabel(label));
+            tb = CreateDarkTextBox();
+            tb.Width = 56;
+            tb.TextAlignment = TextAlignment.Center;
+            Grid.SetColumn(tb, 1);
+            row.Children.Add(tb);
+            return row;
         }
 
         private UIElement CreateRouteSelectorRow(string label, out ComboBox cmb)
@@ -1857,9 +3444,269 @@ namespace TimeHover
             return "System";
         }
 
+        private void StartBargheManClipboardSniffer()
+        {
+            _bmSnifferExpiresUtc = DateTime.UtcNow.AddMinutes(5);
+            try { _bmLastSniffedClip = Clipboard.ContainsText() ? (Clipboard.GetText() ?? string.Empty) : string.Empty; }
+            catch { _bmLastSniffedClip = string.Empty; }
+
+            if (_bmClipboardSnifferTimer == null)
+            {
+                _bmClipboardSnifferTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1100) };
+                _bmClipboardSnifferTimer.Tick += delegate
+                {
+                    if (!IsSettingsOpen || DateTime.UtcNow > _bmSnifferExpiresUtc)
+                    {
+                        _bmClipboardSnifferTimer.Stop();
+                        return;
+                    }
+                    try
+                    {
+                        if (!Clipboard.ContainsText()) return;
+                        string clip = Clipboard.GetText() ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(clip) || string.Equals(clip, _bmLastSniffedClip, StringComparison.Ordinal)) return;
+                        _bmLastSniffedClip = clip;
+
+                        string tok = BargheManService.ExtractSmartToken(clip);
+                        string bill = BargheManService.ExtractSmartBillId(clip);
+                        bool gotJwt = (!string.IsNullOrEmpty(tok) && tok.StartsWith("eyJ", StringComparison.Ordinal));
+                        bool gotBill = (!string.IsNullOrEmpty(bill) && bill.Length >= 10);
+                        if (gotJwt || gotBill)
+                        {
+                            if (gotJwt && _txtToken != null) _txtToken.Text = tok;
+                            if (gotBill && _txtBillId != null && string.IsNullOrWhiteSpace(_txtBillId.Text)) _txtBillId.Text = bill;
+                            TriggerBargheManSmartConnect(false);
+                        }
+                    }
+                    catch { }
+                };
+            }
+            _bmClipboardSnifferTimer.Start();
+        }
+
+        private void TriggerBargheManSmartConnect(bool openBrowserIfMissing)
+        {
+            string clip = string.Empty;
+            try { if (Clipboard.ContainsText()) clip = Clipboard.GetText() ?? string.Empty; } catch { }
+            if (_bmSmartConfirmCard != null)
+            {
+                _bmSmartConfirmCard.Visibility = Visibility.Visible;
+                _bmSmartConfirmCard.BorderBrush = CreateBrush("#6638BDF8");
+                _bmSmartConfirmCard.Background = CreateBrush("#1A38BDF8");
+                _bmSmartSummaryText.Text = "⏳ در حال بررسی خودکار توکن، کشف شناسه قبض و استعلام زنده...";
+                _bmSmartSummaryText.Foreground = CreateBrush("#BAE6FD");
+                _bmSmartHintText.Text = "کمی صبر کنید — همه مراحل به‌صورت خودکار انجام می‌شود.";
+                _bmQuickConfirmBtn.Visibility = Visibility.Collapsed;
+            }
+            if (openBrowserIfMissing)
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://bargheman.com") { UseShellExecute = true }); }
+                catch { }
+                StartBargheManClipboardSniffer();
+            }
+            if (BargheManSmartConnectRequested != null)
+            {
+                BargheManSmartConnectRequested(_txtBillId != null ? _txtBillId.Text : string.Empty, _txtToken != null ? _txtToken.Text : string.Empty, clip);
+            }
+        }
+
+        public void ApplyBargheManSmartPreview(SmartConnectPreview preview)
+        {
+            _lastSmartPreview = preview;
+            if (preview == null || _bmSmartConfirmCard == null) return;
+
+            if (!string.IsNullOrEmpty(preview.ExtractedToken) && _txtToken != null)
+            {
+                _txtToken.Text = preview.ExtractedToken;
+                UpdateJwtStatusBadge();
+            }
+            if (!string.IsNullOrEmpty(preview.ExtractedBillId) && _txtBillId != null)
+            {
+                _txtBillId.Text = preview.ExtractedBillId;
+            }
+
+            if (_bmDiscoveredBillsPanel != null)
+            {
+                _bmDiscoveredBillsPanel.Children.Clear();
+                if (preview.DiscoveredBills != null && preview.DiscoveredBills.Count > 0)
+                {
+                    _bmDiscoveredBillsPanel.Visibility = Visibility.Visible;
+                    for (int i = 0; i < preview.DiscoveredBills.Count; i++)
+                    {
+                        BargheManBillInfo b = preview.DiscoveredBills[i];
+                        Button bPill = CreateSmallPillButton("⚡ " + b.DisplayLabel);
+                        bPill.Margin = new Thickness(0, 3, 5, 0);
+                        string capturedId = b.BillId;
+                        bPill.Click += delegate
+                        {
+                            if (_txtBillId != null) _txtBillId.Text = capturedId;
+                            TriggerBargheManSmartConnect(false);
+                        };
+                        _bmDiscoveredBillsPanel.Children.Add(bPill);
+                    }
+                }
+                else
+                {
+                    _bmDiscoveredBillsPanel.Visibility = Visibility.Collapsed;
+                }
+            }
+
+            _bmSmartConfirmCard.Visibility = Visibility.Visible;
+            _bmSmartSummaryText.Text = preview.SummaryFa ?? string.Empty;
+            _bmSmartHintText.Text = preview.ActionHintFa ?? string.Empty;
+
+            if (preview.Success)
+            {
+                if (_bmClipboardSnifferTimer != null) _bmClipboardSnifferTimer.Stop();
+                _bmSmartConfirmCard.BorderBrush = CreateBrush("#8810B981");
+                _bmSmartConfirmCard.Background = CreateBrush("#2210B981");
+                _bmSmartSummaryText.Foreground = CreateBrush("#6EE7B7");
+                _bmQuickConfirmBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                _bmSmartConfirmCard.BorderBrush = CreateBrush("#66F59E0B");
+                _bmSmartConfirmCard.Background = CreateBrush("#1AF59E0B");
+                _bmSmartSummaryText.Foreground = CreateBrush("#FDE68A");
+                _bmQuickConfirmBtn.Visibility = (preview.HasValidToken && !string.IsNullOrEmpty(preview.ExtractedBillId)) ? Visibility.Visible : Visibility.Collapsed;
+                if (preview.NeedsBrowserLogin)
+                {
+                    StartBargheManClipboardSniffer();
+                }
+            }
+        }
+
         private StackPanel BuildBargheManTab()
         {
             StackPanel panel = new StackPanel();
+
+            // 0. Hero One-Click Smart Auto-Connect Card
+            Border smartCard = CreateSettingsCard();
+            smartCard.BorderBrush = CreateBrush("#6610B981");
+            StackPanel smartStack = new StackPanel();
+            smartStack.Children.Add(new TextBlock
+            {
+                Text = "⚡ اتصال هوشمند تک‌کلیک برق من (خودکار)",
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = CreateBrush("#34D399"),
+                Margin = new Thickness(0, 0, 0, 4)
+            });
+            smartStack.Children.Add(new TextBlock
+            {
+                Text = "با یک کلیک، توکن و شناسه قبض به‌صورت خودکار شناسایی، استعلام زنده تست و آماده تایید و ذخیره می‌شود.",
+                FontSize = 10.2,
+                Foreground = CreateBrush("#CBD5E1"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 7)
+            });
+
+            Button smartConnectBtn = CreatePrimaryAccentButton("⚡ اتصال هوشمند تک‌کلیک (دریافت خودکار و تست زنده)");
+            smartConnectBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
+            smartConnectBtn.Margin = new Thickness(0, 0, 0, 6);
+            smartConnectBtn.Click += delegate
+            {
+                string curTok = (_txtToken != null) ? BargheManService.ExtractSmartToken(_txtToken.Text) : string.Empty;
+                string clipTok = string.Empty;
+                try { if (Clipboard.ContainsText()) clipTok = BargheManService.ExtractSmartToken(Clipboard.GetText()); } catch { }
+                bool needBrowser = (!BargheManService.InspectJwtToken(curTok).IsValidFormat || BargheManService.InspectJwtToken(curTok).IsExpired)
+                                && (!BargheManService.InspectJwtToken(clipTok).IsValidFormat || BargheManService.InspectJwtToken(clipTok).IsExpired);
+                TriggerBargheManSmartConnect(needBrowser);
+            };
+            smartStack.Children.Add(smartConnectBtn);
+
+            Button copyExtractorBtn = CreateSmallPillButton("📋 کپی اسکریپت استخراج ۱ خطی مرورگر (Console)");
+            copyExtractorBtn.ToolTip = CreateStyledTooltip("پس از ورود به bargheman.com، کلید F12 → Console را باز کرده و این دستور را Paste کنید تا توکن خودکار به TimeHover منتقل شود");
+            copyExtractorBtn.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(BargheManService.BuildBrowserExtractorScript());
+                    StartBargheManClipboardSniffer();
+                    ShowOtpFeedback("✓ اسکریپت استخراج کپی شد! در سایت bargheman.com (F12 → Console) آن را Paste و Enter کنید؛ سیستم خودکار توکن را می‌گیرد.", true, string.Empty);
+                }
+                catch { }
+            };
+            smartStack.Children.Add(copyExtractorBtn);
+
+            // Multi-Source Zero-Auth Fallback row (SMS/Table NLP Importer + Tehran Public Map)
+            Grid altSrcRow = new Grid { Margin = new Thickness(0, 5, 0, 0) };
+            altSrcRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            altSrcRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            altSrcRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            Button importSmsBtn = CreateSmallPillButton("📋 ورود از پیامک/جدول");
+            importSmsBtn.ToolTip = CreateStyledTooltip("متن پیامک خاموشی یا جدول سایت توزیع برق را کپی کنید و اینجا بزنید تا بدون نیاز به ورود در برق من ثبت شود");
+            importSmsBtn.Click += delegate
+            {
+                try
+                {
+                    string clip = Clipboard.ContainsText() ? (Clipboard.GetText() ?? string.Empty) : string.Empty;
+                    int count = BargheManService.ImportOutagesFromText(clip, _timeIrService.GetCurrentIranTime());
+                    if (count > 0)
+                    {
+                        ShowOtpFeedback(string.Format("✓ {0} نوبت خاموشی به‌صورت هوشمند از متن کلیپ‌بورد استخراج و ذخیره شد!", CalendarEngine.ToPersianDigits(count)), true, string.Empty);
+                        if (BargheManRetryRequested != null) BargheManRetryRequested();
+                    }
+                    else
+                    {
+                        ShowOtpFeedback("تاریخ/ساعت خاموشی معتبری در کلیپ‌بورد یافت نشد (مثال: 1405/09/10 ساعت 10 تا 12).", false, string.Empty);
+                    }
+                }
+                catch { }
+            };
+            Grid.SetColumn(importSmsBtn, 0);
+            altSrcRow.Children.Add(importSmsBtn);
+
+            Button mapBtn = CreateSmallPillButton("🗺 نقشه عمومی خاموشی");
+            mapBtn.ToolTip = CreateStyledTooltip("باز کردن سامانه نقشه خاموشی تهران بزرگ (shahab.tbtb.ir) بدون نیاز به ورود یا توکن");
+            mapBtn.Click += delegate
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://shahab.tbtb.ir/public/map/index") { UseShellExecute = true }); }
+                catch { }
+            };
+            Grid.SetColumn(mapBtn, 2);
+            altSrcRow.Children.Add(mapBtn);
+            smartStack.Children.Add(altSrcRow);
+
+            smartStack.Children.Add(new TextBlock { Text = "فید جایگزین خاموشی (لینک ICS تقویم یا پروکسی شخصی — اختیاری):", FontSize = 10, Foreground = CreateBrush("#94A3B8"), Margin = new Thickness(0, 6, 0, 2) });
+            _txtBmCustomFeedUrl = CreateDarkTextBox();
+            _txtBmCustomFeedUrl.ToolTip = CreateStyledTooltip("در صورت مسدود بودن IP یا خطای ۴۰۳، می‌توانید لینک فید ICS یا سرور پروکسی شخصی خود را اینجا وارد کنید تا خودکار جایگزین شود");
+            smartStack.Children.Add(_txtBmCustomFeedUrl);
+
+            _bmDiscoveredBillsPanel = new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+            smartStack.Children.Add(_bmDiscoveredBillsPanel);
+
+            _bmSmartConfirmCard = new Border
+            {
+                CornerRadius = new CornerRadius(10),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10, 8, 10, 8),
+                Margin = new Thickness(0, 7, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            StackPanel confStack = new StackPanel();
+            _bmSmartSummaryText = new TextBlock { FontSize = 10.8, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+            _bmSmartHintText = new TextBlock { FontSize = 9.9, Foreground = CreateBrush("#CBD5E1"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
+            _bmQuickConfirmBtn = CreatePrimaryAccentButton("✓ تایید، ذخیره و نمایش خاموشی‌ها");
+            _bmQuickConfirmBtn.Margin = new Thickness(0, 7, 0, 0);
+            _bmQuickConfirmBtn.Visibility = Visibility.Collapsed;
+            _bmQuickConfirmBtn.Click += delegate
+            {
+                string bill = (_txtBillId != null) ? _txtBillId.Text.Trim() : string.Empty;
+                string tok = (_txtToken != null) ? _txtToken.Text.Trim() : string.Empty;
+                BargheManSnapshot snap = (_lastSmartPreview != null) ? _lastSmartPreview.Snapshot : null;
+                SetSettingsMode(false);
+                if (BargheManQuickConfirmRequested != null) BargheManQuickConfirmRequested(bill, tok, snap);
+            };
+            confStack.Children.Add(_bmSmartSummaryText);
+            confStack.Children.Add(_bmSmartHintText);
+            confStack.Children.Add(_bmQuickConfirmBtn);
+            _bmSmartConfirmCard.Child = confStack;
+            smartStack.Children.Add(_bmSmartConfirmCard);
+
+            smartCard.Child = smartStack;
+            panel.Children.Add(smartCard);
 
             // 1. Credentials + In-App OTP (Manual & Auto)
             Border credCard = CreateSettingsCard();
@@ -1906,10 +3753,74 @@ namespace TimeHover
             _chkAutoOtp = CreateDarkCheckBox("ارسال خودکار کد پیامکی هنگام انقضای توکن");
             cs.Children.Add(_chkAutoOtp);
 
-            cs.Children.Add(CreateFieldLabel("توکن دستی (Bearer Token - جایگزین):"));
+            cs.Children.Add(CreateFieldLabel("توکن برق من (JWT / یا کل دستور cURL — خودکار استخراج می‌شود):"));
             _txtToken = CreateDarkTextBox();
-            _txtToken.Margin = new Thickness(0, 3, 0, 0);
+            _txtToken.Margin = new Thickness(0, 3, 0, 5);
+            _txtToken.TextChanged += delegate { UpdateJwtStatusBadge(); };
             cs.Children.Add(_txtToken);
+
+            _lblJwtStatus = new TextBlock { FontSize = 10.2, Foreground = CreateBrush("#94A3B8"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
+            cs.Children.Add(_lblJwtStatus);
+
+            // Non-technical & power-user resilient helpers
+            Grid bmHelpers = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+            bmHelpers.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            bmHelpers.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            bmHelpers.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            Button browserLoginBtn = CreateSmallPillButton("🌐 ورود آسان با مرورگر");
+            browserLoginBtn.ToolTip = CreateStyledTooltip("باز کردن سایت برق من در مرورگر؛ پس از ورود، توکن یا cURL را کپی کنید و دکمه کنار را بزنید");
+            browserLoginBtn.Click += delegate
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://bargheman.com") { UseShellExecute = true }); }
+                catch { }
+                ShowOtpFeedback("سایت برق من باز شد. پس از ورود با شماره موبایل، از DevTools (F12 → Network) مقدار Authorization یا Copy as cURL را کپی کرده و روی «استخراج از کلیپ‌بورد» بزنید.", true, string.Empty);
+            };
+            Grid.SetColumn(browserLoginBtn, 0);
+            bmHelpers.Children.Add(browserLoginBtn);
+
+            Button smartPasteBtn = CreateSmallPillButton("📋 استخراج از کلیپ‌بورد");
+            smartPasteBtn.ToolTip = CreateStyledTooltip("استخراج هوشمند توکن JWT از هر متن کپی‌شده (حتی cURL کامل یا JSON)");
+            smartPasteBtn.Click += delegate
+            {
+                try
+                {
+                    if (Clipboard.ContainsText())
+                    {
+                        string extracted = BargheManService.ExtractSmartToken(Clipboard.GetText());
+                        if (!string.IsNullOrEmpty(extracted) && extracted.StartsWith("eyJ", StringComparison.Ordinal))
+                        {
+                            _txtToken.Text = extracted;
+                            JwtTokenInfo ji = BargheManService.InspectJwtToken(extracted);
+                            ShowOtpFeedback("✓ توکن با موفقیت از کلیپ‌بورد استخراج شد! " + ji.SummaryFa, !ji.IsExpired, string.Empty);
+                            return;
+                        }
+                    }
+                    ShowOtpFeedback("توکن معتبری (eyJ...) در کلیپ‌بورد یافت نشد.", false, string.Empty);
+                }
+                catch { }
+            };
+            Grid.SetColumn(smartPasteBtn, 2);
+            bmHelpers.Children.Add(smartPasteBtn);
+            cs.Children.Add(bmHelpers);
+
+            Button diagBtn = CreateSmallPillButton("🩺 تست و عیب‌یابی زنده اتصال برق من");
+            diagBtn.HorizontalAlignment = HorizontalAlignment.Right;
+            diagBtn.Click += delegate
+            {
+                ShowOtpFeedback("در حال تست مستقیم اتصال و بررسی اعتبار توکن...", true, string.Empty);
+                if (BargheManDiagnosticsRequested != null) BargheManDiagnosticsRequested(_txtBillId.Text, _txtToken.Text);
+            };
+            cs.Children.Add(diagBtn);
+
+            Button verifyUserLink = CreateLinkButton("⚠ خطای ۴۰۳ می‌گیرید؟ تکمیل احراز هویت در bargheman.com/profile/verify-user  ←");
+            verifyUserLink.Click += delegate
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://bargheman.com/profile/verify-user") { UseShellExecute = true }); }
+                catch { }
+            };
+            cs.Children.Add(verifyUserLink);
+
             credCard.Child = cs;
             panel.Children.Add(credCard);
 
@@ -2090,7 +4001,8 @@ namespace TimeHover
             _settings.BargheManBillId = (_txtBillId.Text ?? string.Empty).Trim();
             _settings.BargheManMobile = (_txtMobile.Text ?? string.Empty).Trim();
             _settings.BargheManAutoOtp = (_chkAutoOtp.IsChecked == true);
-            _settings.BargheManToken = (_txtToken.Text ?? string.Empty).Trim();
+            _settings.BargheManToken = BargheManService.ExtractSmartToken(_txtToken.Text);
+            if (_txtBmCustomFeedUrl != null) _settings.BargheManCustomFeedUrl = (_txtBmCustomFeedUrl.Text ?? string.Empty).Trim();
 
             _settings.OutageAlertsEnabled = (_chkAlertsEnabled.IsChecked == true);
             _settings.OutageSoundEnabled = (_chkAlertSound.IsChecked == true);
@@ -2107,6 +4019,85 @@ namespace TimeHover
             _settings.SkipHibernateOnHealthyBattery = (_chkSkipHealthyBattery.IsChecked == true);
             _settings.AutoHibernateAction = (_cmbHiberAction.SelectedIndex == 1) ? "Sleep" : (_cmbHiberAction.SelectedIndex == 2 ? "Shutdown" : "Hibernate");
 
+            _settings.ClipboardLensEnabled = (_chkClipLensEnabled.IsChecked == true);
+            _settings.ClipboardLensCurrency = (_chkClipLensCurrency.IsChecked == true);
+            _settings.ClipboardLensDates = (_chkClipLensDates.IsChecked == true);
+            _settings.ShowConnectionPulse = (_chkShowPulse.IsChecked == true);
+            if (int.TryParse((_txtPulseInterval.Text ?? string.Empty).Trim(), out n) && n >= 15 && n <= 600) _settings.PulseIntervalSeconds = n;
+
+
+            _settings.TrayTelemetryEnabled = (_chkTrayTelemetry.IsChecked == true);
+            _settings.TrayTelemetryMetric = (_cmbTrayMetric.SelectedIndex == 1) ? "Pulse" : (_cmbTrayMetric.SelectedIndex == 2 ? "Off" : "AQI");
+            _settings.TrayOutageDotEnabled = (_chkTrayOutageDot.IsChecked == true);
+
+            _settings.KeyboardRescueEnabled = (_chkKbRescueEnabled.IsChecked == true);
+            _settings.KeyboardRescueAutoWatch = (_chkKbRescueAutoWatch.IsChecked == true);
+            _settings.KeyboardRescueSwitchLayout = (_chkKbSwitchLang.IsChecked == true);
+            if (_cmbKbHotkey.SelectedItem != null) _settings.KeyboardRescueHotkey = _cmbKbHotkey.SelectedItem.ToString();
+            _settings.KeyboardRescueDirection = (_cmbKbDirection.SelectedIndex == 1) ? "EnToFa" : (_cmbKbDirection.SelectedIndex == 2 ? "FaToEn" : "Auto");
+            _settings.KeyboardRescueLayout = (_cmbKbLayout.SelectedIndex == 1) ? "Legacy" : "Standard";
+            _settings.KeyboardRescueOutputMode = (_cmbKbOutputMode.SelectedIndex == 1) ? "InPlace" : (_cmbKbOutputMode.SelectedIndex == 2 ? "AppCard" : "Both");
+            _settings.KeyboardRescueShowToast = (_chkKbShowToast.IsChecked == true);
+
+            List<string> pickedAssets = new List<string>();
+            if (_selectedMarketSymbols != null)
+            {
+                foreach (string s in _selectedMarketSymbols) pickedAssets.Add(s);
+            }
+            if (pickedAssets.Count == 0) { pickedAssets.Add("USDT"); pickedAssets.Add("BTC"); pickedAssets.Add("GRAM"); }
+            _settings.MarketEnabledAssets = string.Join(",", pickedAssets.ToArray());
+            if (_cmbMktDefault.SelectedItem != null) _settings.MarketDefaultAsset = _cmbMktDefault.SelectedItem.ToString();
+            _activeMarketSymbol = pickedAssets.Contains(_settings.MarketDefaultAsset) ? _settings.MarketDefaultAsset : pickedAssets[0];
+            _settings.MarketDisplayUnit = (_cmbMktUnit.SelectedIndex == 1) ? "Toman" : (_cmbMktUnit.SelectedIndex == 2 ? "Usd" : "Both");
+            if (_cmbMktLiveTick != null)
+            {
+                int[] tickMap = new int[] { 0, 1, 3, 5, 10, 30 };
+                int idx = _cmbMktLiveTick.SelectedIndex;
+                _settings.MarketLiveTickSeconds = (idx >= 0 && idx < tickMap.Length) ? tickMap[idx] : 0;
+            }
+            _settings.MarketShowSparkline = (_chkMktSparkline.IsChecked == true);
+            _settings.MarketShowChange24h = (_chkMktChange24.IsChecked == true);
+            if (int.TryParse((_txtMktRotateSec.Text ?? string.Empty).Trim(), out n) && n >= 0 && n <= 3600) _settings.MarketAutoRotateSeconds = n;
+            ConfigureMarketAutoRotate();
+            RebuildMarketTabs();
+            RenderActiveMarketAsset(false);
+
+            _settings.ShowHijriDate = (_chkShowHijriDate.IsChecked == true);
+            _settings.ShowGregorianDate = (_chkShowGregDate.IsChecked == true);
+            _settings.ShowOccasions = (_chkShowOccasions.IsChecked == true);
+            _settings.ShowHeaderRefreshBtn = (_chkShowHdrRefresh.IsChecked == true);
+            _settings.ShowHeaderKbRescueBtn = (_chkShowHdrKb.IsChecked == true);
+            _settings.ShowHeaderPortalBtn = (_chkShowHdrPortal.IsChecked == true);
+            _settings.ShowHeaderWormholeBtn = (_chkShowHdrWormhole.IsChecked == true);
+            _settings.PortalEnabled = (_chkPortalEnabled.IsChecked == true);
+            if (_cmbPortalHotkey.SelectedItem != null) _settings.PortalHotkey = _cmbPortalHotkey.SelectedItem.ToString();
+            _settings.WormholeEnabled = (_chkWormholeEnabled.IsChecked == true);
+            if (int.TryParse((_txtWormholeTimeout.Text ?? string.Empty).Trim(), out n) && n >= 1 && n <= 60) _settings.WormholeTimeoutMinutes = n;
+            if (int.TryParse((_txtWormholePort.Text ?? string.Empty).Trim(), out n) && (n == 0 || (n >= 1024 && n <= 65535))) _settings.WormholePort = n;
+            _settings.WormholeAllowFiles = (_chkWhAllowFiles.IsChecked == true);
+            _settings.WormholeAllowRemote = (_chkWhAllowRemote.IsChecked == true);
+            _settings.WormholeAllowMirror = (_chkWhAllowMirror.IsChecked == true);
+            _settings.WormholeAllowBurnVault = (_chkWhAllowBurn.IsChecked == true);
+            if (_cmbWhMirrorQuality.SelectedIndex == 0) _settings.WormholeMirrorQuality = "Fast";
+            else if (_cmbWhMirrorQuality.SelectedIndex == 2) _settings.WormholeMirrorQuality = "High";
+            else if (_cmbWhMirrorQuality.SelectedIndex == 3) _settings.WormholeMirrorQuality = "Ultra";
+            else _settings.WormholeMirrorQuality = "Balanced";
+            _settings.WormholeReceiveDir = (_txtWhReceiveDir.Text ?? string.Empty).Trim();
+
+            string[] cmVals = new string[] { "Auto", "LanDirect", "Pinggy", "LocalhostRun", "Cloudflared", "Custom" };
+            _settings.WormholeConnectMode = (_cmbWhConnectMode.SelectedIndex >= 0 && _cmbWhConnectMode.SelectedIndex < cmVals.Length) ? cmVals[_cmbWhConnectMode.SelectedIndex] : "Auto";
+            string[] trVals = new string[] { "Auto", "ProxyOnly", "DirectOnly" };
+            _settings.WormholeTunnelRoute = (_cmbWhTunnelRoute.SelectedIndex >= 0 && _cmbWhTunnelRoute.SelectedIndex < trVals.Length) ? trVals[_cmbWhTunnelRoute.SelectedIndex] : "Auto";
+            string[] ppVals = new string[] { "Auto", "Socks5", "HttpConnect" };
+            _settings.WormholeProxyProtocol = (_cmbWhProxyProto.SelectedIndex >= 0 && _cmbWhProxyProto.SelectedIndex < ppVals.Length) ? ppVals[_cmbWhProxyProto.SelectedIndex] : "Auto";
+            _settings.WormholeIncludeMeshVpn = (_chkWhMeshVpn.IsChecked == true);
+            _settings.WormholeUseWebSocket = (_chkWhWebSocket.IsChecked == true);
+            _settings.WormholeCustomTunnelCmd = (_txtWhCustomTunnel.Text ?? string.Empty).Trim();
+            if (int.TryParse((_txtRefMarketMins.Text ?? string.Empty).Trim(), out n) && n >= 0) _settings.RefreshIntervalMarketMinutes = n;
+            if (int.TryParse((_txtRefWeatherMins.Text ?? string.Empty).Trim(), out n) && n >= 0) _settings.RefreshIntervalWeatherMinutes = n;
+            if (int.TryParse((_txtRefBmMins.Text ?? string.Empty).Trim(), out n) && n >= 0) _settings.RefreshIntervalBargheManMinutes = n;
+            if (int.TryParse((_txtRefTimeIrMins.Text ?? string.Empty).Trim(), out n) && n >= 0) _settings.RefreshIntervalTimeIrMinutes = n;
+
             _settings.Save();
 
             ApplyAppearanceLive();
@@ -2122,7 +4113,7 @@ namespace TimeHover
         private void RenderOccasions(TimeIrSnapshot snapshot)
         {
             _occasionsPanel.Children.Clear();
-            if (snapshot == null || snapshot.TodayEvents == null || snapshot.TodayEvents.Count == 0)
+            if (!_settings.ShowOccasions || snapshot == null || snapshot.TodayEvents == null || snapshot.TodayEvents.Count == 0)
             {
                 _occasionsBorder.Visibility = Visibility.Collapsed;
                 return;
@@ -2239,6 +4230,13 @@ namespace TimeHover
             return btn;
         }
 
+        private static Button CreatePrimaryAccentButton(string text)
+        {
+            Button btn = new Button { Content = text, FontSize = 10.8, FontWeight = FontWeights.SemiBold, Foreground = CreateBrush("#ECFDF5"), Background = CreateBrush("#2E10B981"), BorderBrush = CreateBrush("#8810B981"), BorderThickness = new Thickness(1), Padding = new Thickness(11, 6, 11, 6), Cursor = Cursors.Hand };
+            btn.Template = CreateRoundedButtonTemplate(9, "#4810B981");
+            return btn;
+        }
+
         private static Button CreateLinkButton(string text)
         {
             Button btn = new Button { Content = text, FontSize = 10.8, Foreground = CreateBrush("#38BDF8"), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Right, Cursor = Cursors.Hand };
@@ -2258,7 +4256,68 @@ namespace TimeHover
 
         private static ToolTip CreateStyledTooltip(string text)
         {
-            return new ToolTip { Content = text, FlowDirection = FlowDirection.RightToLeft, Background = CreateBrush("#F20F172A"), Foreground = CreateBrush("#E2E8F0"), BorderBrush = CreateBrush("#33FFFFFF"), BorderThickness = new Thickness(1), Padding = new Thickness(10, 7, 10, 7), FontSize = 11.2 };
+            ToolTip tip = new ToolTip
+            {
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(0),
+                HasDropShadow = false,
+                FlowDirection = FlowDirection.RightToLeft
+            };
+
+            Border shell = new Border
+            {
+                CornerRadius = new CornerRadius(12),
+                BorderThickness = new Thickness(1),
+                BorderBrush = CreateBrush("#4434D399"),
+                Padding = new Thickness(12, 9, 12, 9),
+                Margin = new Thickness(6),
+                MaxWidth = 310,
+                Background = new LinearGradientBrush(
+                    (Color)ColorConverter.ConvertFromString("#F5111827"),
+                    (Color)ColorConverter.ConvertFromString("#FA090D16"),
+                    new Point(0, 0), new Point(1, 1)),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.62 }
+            };
+
+            FontFamily vazir = new FontFamily("Vazirmatn, Segoe UI, Tahoma");
+            StackPanel sp = new StackPanel();
+
+            // Subtle top accent hairline
+            sp.Children.Add(new Border
+            {
+                Height = 2,
+                CornerRadius = new CornerRadius(1),
+                Margin = new Thickness(0, 0, 0, 7),
+                Background = new LinearGradientBrush(
+                    (Color)ColorConverter.ConvertFromString("#10B981"),
+                    (Color)ColorConverter.ConvertFromString("#38BDF8"),
+                    new Point(0, 0), new Point(1, 0))
+            });
+
+            string safe = text ?? string.Empty;
+            string[] lines = safe.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                bool isHeader = (i == 0 && lines.Length > 1);
+                sp.Children.Add(new TextBlock
+                {
+                    Text = line,
+                    FontFamily = vazir,
+                    FontSize = isHeader ? 11.6 : 10.8,
+                    FontWeight = isHeader ? FontWeights.Bold : FontWeights.Normal,
+                    Foreground = isHeader ? CreateBrush("#6EE7B7") : CreateBrush("#E2E8F0"),
+                    TextWrapping = TextWrapping.Wrap,
+                    LineHeight = 18,
+                    Margin = new Thickness(0, (i == 0) ? 0 : 2, 0, 0)
+                });
+            }
+
+            shell.Child = sp;
+            tip.Content = shell;
+            return tip;
         }
 
         private static ControlTemplate CreateRoundedButtonTemplate(double radius, string hoverHex)
@@ -2282,6 +4341,78 @@ namespace TimeHover
             hover.Setters.Add(new Setter(Border.BackgroundProperty, CreateBrush(hoverHex), "bd"));
             tpl.Triggers.Add(hover);
             return tpl;
+        }
+
+        private void UpdateJwtStatusBadge()
+        {
+            if (_lblJwtStatus == null || _txtToken == null) return;
+            JwtTokenInfo info = BargheManService.InspectJwtToken(_txtToken.Text);
+            _lblJwtStatus.Text = "وضعیت توکن: " + info.SummaryFa;
+            _lblJwtStatus.Foreground = (!info.IsValidFormat || info.IsExpired) ? CreateBrush("#FBBF24") : CreateBrush("#34D399");
+        }
+
+        private void ConfigureMarketAutoRotate()
+        {
+            if (_marketRotateTimer != null) _marketRotateTimer.Stop();
+            if (_settings.MarketAutoRotateSeconds >= 3)
+            {
+                if (_marketRotateTimer == null)
+                {
+                    _marketRotateTimer = new DispatcherTimer();
+                    _marketRotateTimer.Tick += delegate
+                    {
+                        if (IsVisible && !_isSettingsOpen) CycleMarketAsset(1);
+                    };
+                }
+                _marketRotateTimer.Interval = TimeSpan.FromSeconds(_settings.MarketAutoRotateSeconds);
+                _marketRotateTimer.Start();
+            }
+        }
+
+        // Custom Fluent Glass ultra-slim floating ScrollBar (replaces ugly classic Windows gray scrollbar)
+        private static void ApplyFluentScrollBarStyle(ScrollViewer sv)
+        {
+            if (sv == null) return;
+            try
+            {
+                string xaml =
+                    "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
+                    "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type ScrollBar}'>" +
+                    "<Setter Property='Width' Value='6'/>" +
+                    "<Setter Property='MinWidth' Value='6'/>" +
+                    "<Setter Property='Margin' Value='2,4,2,4'/>" +
+                    "<Setter Property='Background' Value='Transparent'/>" +
+                    "<Setter Property='Template'>" +
+                    "<Setter.Value>" +
+                    "<ControlTemplate TargetType='{x:Type ScrollBar}'>" +
+                    "<Grid>" +
+                    "<Border CornerRadius='3' Background='#0EFFFFFF'/>" +
+                    "<Track x:Name='PART_Track' IsDirectionReversed='True'>" +
+                    "<Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Opacity='0' Focusable='False'/></Track.DecreaseRepeatButton>" +
+                    "<Track.Thumb>" +
+                    "<Thumb>" +
+                    "<Thumb.Template>" +
+                    "<ControlTemplate TargetType='{x:Type Thumb}'>" +
+                    "<Border x:Name='pill' CornerRadius='3' Background='#55CBD5E1'/>" +
+                    "<ControlTemplate.Triggers>" +
+                    "<Trigger Property='IsMouseOver' Value='True'><Setter TargetName='pill' Property='Background' Value='#BB34D399'/></Trigger>" +
+                    "<Trigger Property='IsDragging' Value='True'><Setter TargetName='pill' Property='Background' Value='#FF10B981'/></Trigger>" +
+                    "</ControlTemplate.Triggers>" +
+                    "</ControlTemplate>" +
+                    "</Thumb.Template>" +
+                    "</Thumb>" +
+                    "</Track.Thumb>" +
+                    "<Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Opacity='0' Focusable='False'/></Track.IncreaseRepeatButton>" +
+                    "</Track>" +
+                    "</Grid>" +
+                    "</ControlTemplate>" +
+                    "</Setter.Value>" +
+                    "</Setter>" +
+                    "</Style>";
+                Style sbStyle = (Style)System.Windows.Markup.XamlReader.Parse(xaml);
+                sv.Resources.Add(typeof(ScrollBar), sbStyle);
+            }
+            catch { }
         }
 
         private static SolidColorBrush CreateBrush(string hex)
